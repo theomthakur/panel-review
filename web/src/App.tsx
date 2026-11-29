@@ -29,8 +29,8 @@ const TABS: { id: Tab; label: string; intro: string }[] = [
   { id: 'complaints', label: 'Complaints', intro: 'Trace each complaint back to its installed panel and revision.' },
   { id: 'sources', label: 'Sources', intro: 'Where the data comes from, when it was last synced, and what failed.' },
   { id: 'activity', label: 'Activity', intro: 'Track review decisions and the requests you create.' },
-  { id: 'architecture', label: 'System diagram', intro: 'Follow data from the source systems through the investigation and into the human approval workflow.' },
-  { id: 'presentation', label: 'Presentation', intro: 'A walkthrough of the Veev submission in under five minutes.' },
+  { id: 'architecture', label: 'System diagram', intro: 'Follow source records through the proposed data platform, from a leak report to a human decision.' },
+  { id: 'presentation', label: 'Presentation', intro: 'Review the proposed architecture, rollout, and AI evaluation.' },
   { id: 'demo', label: 'Demo controls', intro: 'Simulate source problems for the demo, then sync to see how the app responds.' },
 ];
 

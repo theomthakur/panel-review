@@ -202,12 +202,14 @@ test('reviewer resources open from the sidebar and the deck follows the submissi
   await expect(page.getByTestId('scenario-switcher').getByRole('button', { name: 'Start walkthrough' })).toHaveCount(0);
   await nav.getByRole('button', { name: 'System diagram' }).click();
   await expect(page.getByRole('heading', { name: 'System diagram', exact: true })).toBeVisible();
-  const diagram = page.frameLocator('iframe[title="Veev system design from source records to engineering approval"]');
-  await expect(diagram.getByText('MCP gateway', { exact: true })).toBeVisible();
-  await expect(diagram.getByText('Engineering approval', { exact: true })).toBeVisible();
+  const diagram = page.getByRole('list', { name: 'Proposed system architecture' });
+  await expect(diagram.getByRole('heading', { name: 'Read-only MCP gateway' })).toBeVisible();
+  await expect(diagram.getByRole('heading', { name: 'Engineering review', exact: true })).toBeVisible();
+  expect(await diagram.locator('img').evaluateAll((logos) => logos.every((logo) => (logo as HTMLImageElement).complete && (logo as HTMLImageElement).naturalWidth > 0))).toBe(true);
   await nav.getByRole('button', { name: 'Presentation' }).click();
   const deck = page.getByRole('region', { name: 'Veev submission presentation' });
   await expect(deck).toContainText('Slide 1 of 5');
+  await expect(deck).not.toContainText(/min 20 sec|suggested/);
   await deck.getByRole('button', { name: 'Next slide' }).click();
   await expect(deck).toContainText('Same leak rates, two next steps');
   await page.keyboard.press('ArrowRight');

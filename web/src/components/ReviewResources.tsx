@@ -1,20 +1,81 @@
 import { useEffect, useRef, useState } from 'react';
 import './review-resources.css';
 
-const DIAGRAM_URL = '/panel-review-system.svg';
+type DiagramNode = { title: string; detail: string; logo?: string; mark?: string; lightLogo?: boolean };
+
+const DIAGRAM_LANES: {
+  title: string;
+  detail: string;
+  linked?: boolean;
+  nodes: DiagramNode[];
+}[] = [
+  {
+    title: 'Bring the records together',
+    detail: 'Each source owns a different part of the evidence.',
+    nodes: [
+      { title: 'Complaints system', mark: 'IN', detail: 'API or export provides leak reports and home references.' },
+      { title: 'Procore', logo: 'procore.svg', detail: 'API sync adds installed panels, crews, and field changes.' },
+      { title: 'NetSuite', logo: 'netsuite.svg', lightLogo: true, detail: 'API sync matches panel serials to factory BOMs.' },
+      { title: 'Arena PLM', logo: 'arena.png', detail: 'Replicated revision history shows which design was released.' },
+      { title: 'Google Sheets', logo: 'sheets.svg', detail: 'Read-only sync brings in field notes during migration.' },
+      { title: 'SolidWorks PDM', logo: 'solidworks.png', lightLogo: true, detail: 'The demo links Arena releases to mock drawing versions.' },
+    ],
+  },
+  {
+    title: 'Build usable evidence',
+    detail: 'The proposed Postgres layer links and grades the records.',
+    linked: true,
+    nodes: [
+      { title: 'Restricted staging', logo: 'postgresql.svg', detail: 'Keep original payloads with their source versions and timestamps.' },
+      { title: 'Link and redact', mark: 'JOIN', detail: 'Match complaint → home → panel → build → revision. Flag gaps for the owner.' },
+      { title: 'Secured views', mark: 'RLS', detail: 'Apply row and column permissions. Compute rates and decision checks.' },
+    ],
+  },
+  {
+    title: 'Investigate a leak',
+    detail: 'From a PM’s question to a cited finding.',
+    linked: true,
+    nodes: [
+      { title: 'Panel Review', logo: 'react.svg', detail: 'The PM asks a question with their project and region access.' },
+      { title: 'Read-only MCP gateway', mark: 'MCP', detail: 'The agent reads scoped evidence. The gateway checks citations and logs actions.' },
+      { title: 'Cited finding', mark: '✓', detail: 'Show the counts, source records and gaps behind the recommendation.' },
+    ],
+  },
+  {
+    title: 'Choose the next action',
+    detail: 'The PM acts on the finding. Engineering owns BOM approval.',
+    nodes: [
+      { title: 'Field operations', mark: 'OPS', detail: 'If the result is inconclusive, check installation and record findings in Procore.' },
+      { title: 'Engineering review', mark: 'ECR', detail: 'If the checks pass, the PM previews and confirms a draft. Engineering approves and releases through PLM.' },
+    ],
+  },
+];
 
 export function SystemDiagram() {
   return (
-    <section className="card diagram-card" aria-labelledby="diagram-title">
-      <div className="card-head">
-        <h2 id="diagram-title">From source records to a decision</h2>
-        <a href={DIAGRAM_URL} target="_blank" rel="noreferrer">Open full-size diagram ↗</a>
-      </div>
-      <p className="muted small">Proposed architecture from the submission. The demo adds a simulated drawing trace using Arena PLM and SolidWorks PDM. <span className="diagram-scroll-hint">Scroll sideways on smaller screens.</span></p>
-      <div className="diagram-scroll" role="region" aria-label="Scrollable system diagram" tabIndex={0}>
-        <iframe tabIndex={-1} src={DIAGRAM_URL} title="Veev system design from source records to engineering approval" />
-      </div>
-    </section>
+    <ol className="system-flow" aria-label="Proposed system architecture">
+      {DIAGRAM_LANES.map((lane, index) => (
+        <li className="system-lane" key={lane.title}>
+          <header className="system-lane-heading">
+            <span className="system-lane-number" aria-hidden="true">{index + 1}</span>
+            <div><h2>{lane.title}</h2><p>{lane.detail}</p></div>
+          </header>
+          <ul className={lane.linked ? 'system-nodes linked' : 'system-nodes'}>
+            {lane.nodes.map((node) => (
+              <li className="system-node" key={node.title}>
+                <h3>
+                  {node.logo
+                    ? <img className={node.lightLogo ? 'system-logo on-dark' : 'system-logo'} src={`/system-logos/${node.logo}`} alt="" />
+                    : <span className="system-node-mark" aria-hidden="true">{node.mark}</span>}
+                  {node.title}
+                </h3>
+                <p>{node.detail}</p>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -22,7 +83,6 @@ const SLIDES = [
   {
     section: 'Part 1 · Business logic and architecture',
     title: 'One question connects five systems',
-    time: '0:55',
     lead: 'A product manager wants to know what should change in the wall-panel design to prevent future leaks.',
     points: [
       ['Sources', 'Sync NetSuite and Procore by API, replicate PLM revision history, read Google Sheets while migrating workflows, and pull complaints by API or scheduled export.'],
@@ -33,7 +93,6 @@ const SLIDES = [
   {
     section: 'Part 1 · Access, audit and the leak scenario',
     title: 'Same leak rates, two next steps',
-    time: '0:55',
     lead: '84 of 140 complaints trace to a verified revision. That clears the 50% data checkpoint. The rates are 41 of 180 rev C homes versus 9 of 210 rev B homes.',
     points: [
       ['Which action makes sense?', 'When the gap holds across crews, engineering can review rev C. When Crew 3 installed 83% of verified rev C homes, the evidence is inconclusive and field operations checks installation. The four checks cover concentration, crew overlap, missing-data mix, and the gap within crews.'],
@@ -44,7 +103,6 @@ const SLIDES = [
   {
     section: 'Part 1 · Keep, connect, replace and KPIs',
     title: 'Measure whether the pilot earns expansion',
-    time: '0:50',
     lead: 'Keep the systems that own accounting and construction records. Replace workflows only when the savings and handoff justify it.',
     points: [
       ['Keep and connect', 'NetSuite and Procore remain authoritative. Assume about $9,600 per connector. Replicate PLM history now; a future exit has an estimated 16-month payback once license savings begin.'],
@@ -55,7 +113,6 @@ const SLIDES = [
   {
     section: 'Part 2 · Deploying in a live organization',
     title: 'Start with one PM and one field lead',
-    time: '0:55',
     lead: 'Use the current process alongside the read-only pilot. The PM and field lead choose cases and review misses weekly. Engineering, data owners, finance and IT/security own their parts of the rollout.',
     points: [
       ['Weeks 1–6', 'Confirm source IDs, permissions, serial capture, and KPI baselines in weeks 1–2. Build the sync, data checks, and read-only tools in weeks 3–6. Review progress at day 45.'],
@@ -66,7 +123,6 @@ const SLIDES = [
   {
     section: 'Part 3 · How I used AI',
     title: 'Use AI to challenge the design',
-    time: '0:45',
     lead: 'Claude Code and Codex helped draft, test and review the approach. The submission appendix contains the prompts and transcripts.',
     points: [
       ['Challenge the rule', 'The first overlap rule passed when rev B and C were installed by entirely different crews. The corrected rule requires both revisions within the same qualifying crews.'],
@@ -109,7 +165,6 @@ export function Presentation({ onOpenDiagram, onStartWalkthrough }: { onOpenDiag
   return (
     <section className="card review-deck" ref={deck} aria-label="Veev submission presentation">
       <div className="deck-toolbar">
-        <span className="muted small">5 slides · about 4 min 20 sec</span>
         {document.fullscreenEnabled && <button className="btn btn-ghost" type="button" onClick={() => void toggleFullscreen().catch(() => undefined)}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>}
       </div>
       <div className="deck-slide" aria-live="polite">
@@ -123,7 +178,7 @@ export function Presentation({ onOpenDiagram, onStartWalkthrough }: { onOpenDiag
         </dl>
       </div>
       <div className="deck-toolbar deck-footer">
-        <span className="muted small">Slide {index + 1} of {SLIDES.length} · {slide.time} suggested</span>
+        <span className="muted small">Slide {index + 1} of {SLIDES.length}</span>
         <div className="deck-buttons">
           {index === 0 && <button className="btn btn-ghost" type="button" onClick={onOpenDiagram}>View system diagram</button>}
           {index === SLIDES.length - 1 && <button className="btn btn-ghost" type="button" onClick={onStartWalkthrough}>Open walkthrough</button>}
