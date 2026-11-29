@@ -138,3 +138,7 @@ Built with AI assistance from Claude Code and Codex.
 - `server/`: Express + TypeScript API.
 - `web/`: React + Vite UI. `npm --prefix web run dev:mocks` runs it without the server.
 - `e2e/`: Playwright tests for both scenarios.
+
+## Hosted demo access
+
+On Render, enter the configured `DEMO_PASSCODE` on the Panel Review welcome screen to open the workspace. Access lasts up to 12 hours or until the service restarts.
