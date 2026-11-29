@@ -95,6 +95,7 @@ async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown):
   }
   if (!res.ok) {
     const err = (json as ApiError | undefined)?.error;
+    if (res.status === 401 && err?.code === 'demo_access_required') window.location.replace('/');
     throw new ApiRequestError(res.status, err?.code ?? 'http_error', err?.message ?? `Request failed with HTTP ${res.status}`);
   }
   return json as T;

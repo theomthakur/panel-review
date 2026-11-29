@@ -1,6 +1,6 @@
 # Panel Review
 
-**[Open the Render demo](https://panel-review-demo.onrender.com/)** · Enter the demo passcode provided separately.
+**[Open the Render demo](https://panel-review-demo.onrender.com/)** · Enter the demo passcode provided separately. Access is remembered for 60 minutes in that browser.
 
 Panel Review helps a product manager investigate wall-panel leaks and decide whether to ask engineering to review a design revision or field operations to check installation. Both synthetic scenarios show the same overall leak rates. The evidence behind those rates changes the next step.
 

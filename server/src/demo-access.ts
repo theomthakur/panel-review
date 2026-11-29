@@ -1,8 +1,8 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, scryptSync, timingSafeEqual } from 'node:crypto';
 import express from 'express';
 
 const SESSION_COOKIE = '__Host-panel-review';
-const SESSION_MS = 12 * 60 * 60 * 1000;
+const SESSION_MS = 60 * 60 * 1000;
 const ATTEMPT_WINDOW_MS = 60_000;
 const MAX_FAILED_ATTEMPTS = 30;
 
@@ -25,7 +25,7 @@ function accessScreen(message: string) {
       <div><strong>Panel Review</strong><span>Quality workspace</span></div>
     </header>
     <h1>Open the demo</h1>
-    <p>Enter the passcode to open the Panel Review workspace.</p>
+    <p>Enter the passcode to open Panel Review for 60 minutes in this browser.</p>
     <form method="post" action="/demo-access">
       <label for="passcode">Demo passcode</label>
       <input id="passcode" name="passcode" type="password" autocomplete="current-password" required maxlength="512"${message ? ' aria-describedby="access-error"' : ''}>
@@ -39,7 +39,9 @@ function accessScreen(message: string) {
 
 export function createDemoAccess(passcode: string, webRoot: string) {
   const access = express.Router();
-  const sessionKey = randomBytes(32);
+  // Keep cookies valid when the demo sleeps or restarts. Changing the passcode
+  // changes the signing key and invalidates outstanding cookies.
+  const sessionKey = scryptSync(passcode, 'theomthakur/panel-review:demo-session:v1', 32);
   const digest = (text: string) => createHash('sha256').update(text).digest();
   const expectedPasscode = digest(passcode);
   const signature = (expires: string) => createHmac('sha256', sessionKey).update(expires).digest();
@@ -84,7 +86,7 @@ export function createDemoAccess(passcode: string, webRoot: string) {
       return next();
     }
     if (req.path === '/api' || req.path.startsWith('/api/')) {
-      return res.status(401).json({ error: { code: 'unauthorized', message: 'Open the workspace and enter the demo passcode.' } });
+      return res.status(401).json({ error: { code: 'demo_access_required', message: 'Enter the demo passcode to continue.' } });
     }
     if (req.method === 'GET' || req.method === 'HEAD') return res.status(401).send(accessScreen(''));
     return res.sendStatus(401);
