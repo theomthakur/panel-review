@@ -4,6 +4,7 @@ import type { Grade, Revision, ScenarioId } from '../api/types';
 import { GRADES, GRADE_HELP, time } from '../format';
 import { useAsync } from '../useAsync';
 import EvidenceDrawer from './EvidenceDrawer';
+import LoadingState from './LoadingState';
 
 const PAGE = 25;
 const CREWS = [
@@ -16,12 +17,17 @@ export default function ComplaintsExplorer({ scenarioId }: { scenarioId: Scenari
   const [grade, setGrade] = useState<Grade | ''>('');
   const [crewId, setCrewId] = useState('');
   const [revision, setRevision] = useState<Revision | ''>('');
+  const [from, setFrom] = useState('');
+  const [through, setThrough] = useState('');
+  const [sort, setSort] = useState<'newest' | 'oldest'>('newest');
   const [offset, setOffset] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
 
   const page = useAsync(
-    () => getApi().then((a) => a.listComplaints(scenarioId, { grade, crewId, revision, offset, limit: PAGE })),
-    [scenarioId, grade, crewId, revision, offset],
+    () => getApi().then((a) => a.listComplaints(scenarioId, {
+      grade, crewId, revision, from: from || undefined, through: through || undefined, sort, offset, limit: PAGE,
+    })),
+    [scenarioId, grade, crewId, revision, from, through, sort, offset],
   );
 
   const setFilter = <T,>(fn: (v: T) => void) => (v: T) => {
@@ -29,13 +35,22 @@ export default function ComplaintsExplorer({ scenarioId }: { scenarioId: Scenari
     setOffset(0);
   };
   const total = page.data?.total ?? 0;
+  const filtered = Boolean(grade || crewId || revision || from || through);
+  function clearFilters() {
+    setGrade('');
+    setCrewId('');
+    setRevision('');
+    setFrom('');
+    setThrough('');
+    setOffset(0);
+  }
 
   return (
     <div className="stack">
       <section className="card">
         <div className="card-head">
-          <h2>Complaints</h2>
-          <span className="muted small">Deduplicated wall-panel leak complaints. Text is redacted; customers are restricted.</span>
+          <h2>Reported leaks</h2>
+          <span className="muted small">Select a complaint to open its evidence.</span>
         </div>
         <div className="filters" data-testid="complaint-filters">
           <label>
@@ -60,15 +75,31 @@ export default function ComplaintsExplorer({ scenarioId }: { scenarioId: Scenari
               <option value="B">B</option>
             </select>
           </label>
-          <span className="muted small" data-testid="complaint-total">{page.data ? `${total} matching` : ''}</span>
+          <label>
+            Sort by date
+            <select value={sort} onChange={(e) => setFilter(setSort)(e.target.value as typeof sort)}>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </label>
+          <details className="table-date-filter">
+            <summary>{from || through ? 'Date range applied' : 'Date range'}</summary>
+            <div className="table-date-fields">
+              <label>From <input type="date" value={from} max={through || undefined} onChange={(e) => setFilter(setFrom)(e.target.value)} /></label>
+              <label>Through <input type="date" value={through} min={from || undefined} onChange={(e) => setFilter(setThrough)(e.target.value)} /></label>
+            </div>
+          </details>
+          {filtered && <button type="button" className="btn btn-ghost btn-sm" onClick={clearFilters}>Clear filters</button>}
+          <span className="muted small" data-testid="complaint-total" aria-live="polite">{page.data && !page.loading && !page.error ? `${total} matching` : ''}</span>
         </div>
         {page.error && <p className="error-text" role="alert">{page.error}</p>}
-        <div className="table-wrap">
+        {page.loading && !page.data && <LoadingState label="Loading complaints…" />}
+        <div className="table-wrap" aria-busy={page.loading}>
           <table className="table clickable" data-testid="complaint-table">
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Received</th>
+                <th aria-sort={sort === 'newest' ? 'descending' : 'ascending'}>Received (UTC)</th>
                 <th>Grade</th>
                 <th>Crew (region)</th>
                 <th>Home</th>
@@ -77,7 +108,7 @@ export default function ComplaintsExplorer({ scenarioId }: { scenarioId: Scenari
               </tr>
             </thead>
             <tbody className={page.loading ? 'loading' : ''}>
-              {page.data?.items.map((c) => (
+              {!page.error && page.data?.items.map((c) => (
                 <tr
                   key={c.id}
                   data-testid={`complaint-${c.id}`}
@@ -94,20 +125,20 @@ export default function ComplaintsExplorer({ scenarioId }: { scenarioId: Scenari
                   <td className="text-cell">{c.textRedacted}</td>
                 </tr>
               ))}
-              {page.data && page.data.items.length === 0 && (
+              {!page.error && page.data && page.data.items.length === 0 && (
                 <tr><td colSpan={7} className="muted">No complaints match these filters.</td></tr>
               )}
             </tbody>
           </table>
         </div>
         <div className="pager">
-          <button className="btn btn-ghost" data-testid="page-prev" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>
+          <button className="btn btn-ghost" data-testid="page-prev" disabled={page.loading || Boolean(page.error) || offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>
             Previous
           </button>
           <span className="small">
             {total === 0 ? '0' : `${offset + 1}–${Math.min(offset + PAGE, total)}`} of {total}
           </span>
-          <button className="btn btn-ghost" data-testid="page-next" disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>
+          <button className="btn btn-ghost" data-testid="page-next" disabled={page.loading || Boolean(page.error) || offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>
             Next
           </button>
         </div>

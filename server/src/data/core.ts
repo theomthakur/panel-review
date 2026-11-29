@@ -4,9 +4,12 @@
 //   - redacts complaint text (names, phones, emails, addresses) and drops every
 //     customer field, so PII never leaves raw;
 //   - deduplicates complaints and keeps only wall-panel leak complaints;
-//   - links complaint -> home -> installed panel -> build record -> PLM revision,
-//     checks field changes after install, and computes a grade per complaint from
-//     the data alone (§5.2). Nothing here is decided by a model.
+//   - links complaint -> home -> installed panel -> build record -> Arena PLM release
+//     -> SolidWorks PDM drawing, checks field changes after install, and computes a
+//     grade per complaint from the data alone (§5.2). Nothing here is decided by a model.
+//   - a build whose date falls outside the Arena release window of the revision it
+//     claims is a conflict: the revision can't be verified. A missing drawing link is
+//     a separate gap and never downgrades an otherwise verified build-to-Arena match.
 
 import type { Grade, Revision, ScenarioId, SourceRecord, SourceSystem } from '../types';
 import {
@@ -71,12 +74,34 @@ export interface CoreHome {
 
 export type FieldChangeRef = { record: SourceRecord; at: string; description: string };
 
+/** One Arena release and what links to it: parts list, change order, and the PDM drawing. */
+export interface DesignRelease {
+  revision: Revision;
+  release: SourceRecord;
+  bom: SourceRecord;
+  changeOrder: SourceRecord | null;
+  changeOrderId: string;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  bomLines: number;
+  drawing: { file: SourceRecord; link: SourceRecord; fileName: string; fileVersion: number; state: string } | null;
+}
+
+/** NetSuite and Arena disagree: the build date is outside the claimed revision's release window. */
+export interface RevisionConflict {
+  claimed: Revision; // what the NetSuite build record says
+  builtOn: string; // date
+  releasedOnBuildDate: Revision | null; // what Arena had released on that date
+  reason: string;
+}
+
 export interface PanelResolution {
   homeId: string;
   projectRecord: SourceRecord;
   install: { record: SourceRecord | null; serial: string | null; location: string; installedAt: string };
   build: { record: SourceRecord; revision: Revision; builtAt: string } | null;
   plm: { record: SourceRecord; revision: Revision; method: 'xref' | 'effectivity' } | null;
+  conflict: RevisionConflict | null;
   fieldChanges: FieldChangeRef[];
   /** true when the configuration-altering field-change sources were checked */
   fieldSourcesChecked: SourceSystem[];
@@ -105,6 +130,7 @@ export interface CoreDataset {
   complaints: CoreComplaint[]; // canonical, sorted by id
   complaintsById: Map<string, CoreComplaint>;
   plmRecords: Record<Revision, SourceRecord>;
+  design: Partial<Record<Revision, DesignRelease>>;
   /** Every source record known to this dataset, keyed `${sourceSystem}:${sourceId}`. */
   records: Map<string, SourceRecord>;
 }
@@ -137,19 +163,86 @@ export function buildCore(raw: RawDataset): CoreDataset {
     return r;
   };
 
-  // PLM
+  // Arena PLM: released revisions, their parts lists and change orders; SolidWorks PDM drawings.
+  const ARENA = 'https://arena.example.test';
   const plmByRecordId = new Map<string, RawPlmRevision>(raw.plmRevisions.map((p) => [p.recordId, p]));
   const plmRecords = {} as Record<Revision, SourceRecord>;
+  const design: Partial<Record<Revision, DesignRelease>> = {};
+  const ecoById = new Map((raw.plmChanges ?? []).map((c) => [c.ecoId, c]));
+  const pdmFileById = new Map((raw.pdmFiles ?? []).map((f) => [f.fileId, f]));
+  const pdmLinkByRelease = new Map((raw.pdmLinks ?? []).map((l) => [l.arenaRecordId, l]));
   for (const p of raw.plmRevisions) {
-    plmRecords[p.revision] = add(
+    const base = `${ARENA}/items/${p.item}/revisions/${p.revision}`;
+    const release = add(
       rec(
         'plm',
         p.recordId,
-        `https://plm.example.test/items/${p.item}/rev/${p.revision}`,
+        base,
         p.version,
-        `${p.item} rev ${p.revision}, ${p.status}, effective ${p.effectiveFrom}${p.effectiveTo ? ` to ${p.effectiveTo}` : ' onward'}`,
+        `Arena item ${p.item} rev ${p.revision}, ${p.status} by ${p.changeOrder}, effective ${p.effectiveFrom}${p.effectiveTo ? ` to ${p.effectiveTo}` : ' onward'}`,
       ),
     );
+    plmRecords[p.revision] = release;
+    const bom = add(
+      rec(
+        'plm',
+        `${p.recordId}/BOM`,
+        `${base}/bom`,
+        p.version,
+        `Arena parts list for ${p.item} rev ${p.revision}: ${p.bom.map((l) => `${l.partNumber} ${l.description} x${l.qty}`).join('; ')}`,
+      ),
+    );
+    const eco = ecoById.get(p.changeOrder);
+    const changeOrder = eco
+      ? add(
+          rec(
+            'plm',
+            eco.ecoId,
+            `${ARENA}/changes/${eco.ecoId}`,
+            eco.version,
+            `Arena change ${eco.ecoId}: ${eco.item} rev ${eco.fromRevision} to ${eco.toRevision}, ${eco.status} ${eco.releasedAt}. ${eco.reason} Approved by ${eco.approvedBy.join(', ')}.`,
+          ),
+        )
+      : null;
+    const link = pdmLinkByRelease.get(p.recordId);
+    const file = link ? pdmFileById.get(link.fileId) : undefined;
+    const drawing =
+      link && file
+        ? {
+            file: add(
+              rec(
+                'pdm',
+                file.fileId,
+                `https://pdm.example.test/vault/${p.item}/${file.fileName}?version=${file.fileVersion}`,
+                file.version,
+                `SolidWorks PDM drawing ${file.fileName} version ${file.fileVersion}, title-block revision ${file.revisionLabel}, state ${file.state}, checked in ${file.checkedInAt.slice(0, 10)}, checksum ${file.checksum} (sample metadata)`,
+              ),
+            ),
+            link: add(
+              rec(
+                'pdm',
+                link.linkId,
+                `https://pdm.example.test/links/${link.linkId}`,
+                link.version,
+                `PDM link ${link.linkId}: ${file.fileName} version ${file.fileVersion} is the drawing for Arena ${link.arenaRecordId} (${link.changeOrder}), linked ${link.linkedAt.slice(0, 10)}`,
+              ),
+            ),
+            fileName: file.fileName,
+            fileVersion: file.fileVersion,
+            state: file.state,
+          }
+        : null;
+    design[p.revision] = {
+      revision: p.revision,
+      release,
+      bom,
+      changeOrder,
+      changeOrderId: p.changeOrder,
+      effectiveFrom: p.effectiveFrom,
+      effectiveTo: p.effectiveTo,
+      bomLines: p.bom.length,
+      drawing,
+    };
   }
   const plmEffectiveAt = (date: string): RawPlmRevision | null =>
     raw.plmRevisions.find((p) => p.effectiveFrom <= date && (p.effectiveTo === null || date <= p.effectiveTo)) ?? null;
@@ -204,6 +297,7 @@ export function buildCore(raw: RawDataset): CoreDataset {
 
     let build: PanelResolution['build'] = null;
     let plm: PanelResolution['plm'] = null;
+    let conflict: RevisionConflict | null = null;
     const fieldChanges: FieldChangeRef[] = [];
 
     if (ins.serial) {
@@ -224,7 +318,23 @@ export function buildCore(raw: RawDataset): CoreDataset {
         };
         const x = raw.xref.find((m) => m.netsuiteItem === b.item && m.netsuiteRevision === b.bomRevision);
         const p = x ? plmByRecordId.get(x.plmRecordId) : undefined;
-        if (p) plm = { record: plmRecords[p.revision], revision: p.revision, method: 'xref' };
+        if (p) {
+          plm = { record: plmRecords[p.revision], revision: p.revision, method: 'xref' };
+          // The build must fall inside the release window of the revision it claims.
+          const builtOn = b.builtAt.slice(0, 10);
+          if (builtOn < p.effectiveFrom || (p.effectiveTo !== null && builtOn > p.effectiveTo)) {
+            const actual = plmEffectiveAt(builtOn);
+            conflict = {
+              claimed: b.bomRevision,
+              builtOn,
+              releasedOnBuildDate: actual?.revision ?? null,
+              reason:
+                builtOn < p.effectiveFrom
+                  ? `NetSuite says rev ${b.bomRevision} was built on ${builtOn}, but Arena released rev ${p.revision} on ${p.effectiveFrom} (${p.changeOrder}). On ${builtOn} the released revision was ${actual ? `rev ${actual.revision}` : 'none'}.`
+                  : `NetSuite says rev ${b.bomRevision} was built on ${builtOn}, but Arena superseded rev ${p.revision} after ${p.effectiveTo}. On ${builtOn} the released revision was ${actual ? `rev ${actual.revision}` : 'none'}.`,
+            };
+          }
+        }
       }
       for (const ce of changesBySerial.get(ins.serial) ?? []) {
         if (ce.createdAt > ins.installedAt && ce.altersPanelConfiguration) {
@@ -267,7 +377,9 @@ export function buildCore(raw: RawDataset): CoreDataset {
 
     let grade: PanelResolution['grade'];
     let revision: Revision | null = null;
-    if (build && plm && plm.method === 'xref') {
+    if (build && plm && plm.method === 'xref' && conflict) {
+      grade = 'conflicting';
+    } else if (build && plm && plm.method === 'xref') {
       revision = build.revision;
       grade = fieldChanges.length > 0 ? 'modified' : 'verified';
     } else if (plm && plm.method === 'effectivity') {
@@ -283,6 +395,7 @@ export function buildCore(raw: RawDataset): CoreDataset {
       install: { record: installRecord, serial: ins.serial, location: ins.location, installedAt: ins.installedAt },
       build,
       plm,
+      conflict,
       fieldChanges,
       fieldSourcesChecked: ['procore', 'sheets'],
       grade,
@@ -331,6 +444,7 @@ export function buildCore(raw: RawDataset): CoreDataset {
     complaints: canonical,
     complaintsById: new Map(canonical.map((c) => [c.id, c])),
     plmRecords,
+    design,
     records,
   };
 }

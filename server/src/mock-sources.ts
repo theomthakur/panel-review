@@ -1,19 +1,21 @@
-// Local mock of the five source-system APIs (synthetic fixtures, no real data).
+// Local mock of the six source-system APIs (synthetic fixtures, no real data).
 //   GET  /complaints/:scenario   Complaints system
 //   GET  /procore/:scenario      Procore: projects, installs, change events
 //   GET  /netsuite/:scenario     NetSuite: assembly builds
-//   GET  /plm/:scenario          PLM: revisions + NetSuite<->PLM xref
+//   GET  /plm/:scenario          Arena PLM: released revisions, parts lists, change orders + NetSuite<->Arena xref
+//   GET  /pdm/:scenario          SolidWorks PDM: drawing file versions + links to Arena releases
 //   GET  /sheets/:scenario       Google Sheets: field-issue rows
 // Demo controls (used by the app's Sources page through its API):
 //   POST /admin/records          { system, scenarioId, recordId, removed }
 //   POST /admin/outage           { system, down }
+//   POST /admin/cases            { caseId, active }   design-trace demo cases
 //   GET  /admin/state            POST /admin/reset
 
 import express, { type Request, type Response } from 'express';
 import { listenWithRetry } from './listen';
 import type { ScenarioId, SourceSystem } from './types';
 import { SCENARIO_SPECS } from './data/raw';
-import { SOURCE_SYSTEMS, SourceUnavailableError, mockState, readSource, resetMock, setOutage, setRecordRemoved } from './sources/fixture-sources';
+import { DEMO_CASE_IDS, SOURCE_SYSTEMS, SourceUnavailableError, mockState, readSource, resetMock, setCase, setOutage, setRecordRemoved } from './sources/fixture-sources';
 
 const isScenario = (s: string): s is ScenarioId => SCENARIO_SPECS.some((x) => x.id === s);
 const isSystem = (s: unknown): s is SourceSystem => typeof s === 'string' && (SOURCE_SYSTEMS as string[]).includes(s);
@@ -36,6 +38,13 @@ export function createMockSourcesApp() {
     const { system, down } = req.body ?? {};
     if (!isSystem(system) || typeof down !== 'boolean') return res.status(400).json({ error: 'bad_request' });
     setOutage(system, down);
+    return res.json(mockState());
+  });
+
+  app.post('/admin/cases', (req, res) => {
+    const { caseId, active } = req.body ?? {};
+    if (!(DEMO_CASE_IDS as string[]).includes(caseId) || typeof active !== 'boolean') return res.status(400).json({ error: 'bad_request' });
+    setCase(caseId, active);
     return res.json(mockState());
   });
 

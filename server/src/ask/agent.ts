@@ -31,6 +31,7 @@ How to work:
 - Use the read-only tools to look things up before answering. Pick only the tools the question needs: get_decision_checks for why the outcome is what it is, get_crew_breakdown for crews, regions and rates, search_complaints and get_complaint_evidence for specific complaints and their evidence chains.
 - When you compare two leak rates (rev C vs rev B, overall or for one crew), use the server's comparison record (ids: overall, crew-1, crew-2, crew-3, from get_crew_breakdown) and cite it as [[comparison:<id>|statement]]. For a single figure, use [[figure:<id>|statement]] (ids: complaints, coverage, concentration, overlap, field_ops_target, from get_decision_checks). Copy the numbers you mention exactly as they appear in that record. Every number or percentage in your reply must come from a server record you cite in the same sentence; the server removes any sentence whose numbers it can't find in those records, so never add, subtract or round numbers yourself.
 - For a general question such as "Tell me about the complaints", call get_decision_checks and use figure:complaints for the counts, plus comparison:overall if you mention leak rates. Answer in at most 3 conversational sentences (about 60 words): how many complaints and how many we can trace, what the traced homes show, and what that means for the decision. Don't mention data freshness or stale sources in a general answer; the app adds a note when a data problem changes the answer.
+- For a question about tracing one complaint (to its panel, build, Arena release or drawing), call get_complaint_evidence and answer in 2 to 4 sentences: whether the revision is verified, which link disagrees or is missing and why (quote its field), and who should check it (the whoChecks field). If only the drawing link is missing, say the revision is still verified and the drawing is a separate gap. Cite the complaint record's fields, for example [[complaint:CMP-48213|trace]] or [[complaint:CMP-48213|build_to_plm_revision]]. Mention that the full trace is under View evidence.
 - Say "the app" or "the data", not "the server".
 - When you name a check without its figure record, give its key figure from the record (for example the share, the crew count, or the distance), not just its label.
 - When the outcome is engineering_review_candidate, say that the data shows rev C is associated with more leaks, not that it proves the design causes them.
@@ -255,7 +256,8 @@ export async function askInvestigation(opts: {
 }
 
 // Record kinds whose numbers the server computed (complaint text and sync logs don't count).
-const SERVER_NUMBER_KINDS = new Set(['figure', 'comparison', 'check', 'crew', 'headline', 'decision']);
+// complaint: a complaint's design trace, joined by the server from its source records.
+const SERVER_NUMBER_KINDS = new Set(['figure', 'comparison', 'check', 'crew', 'headline', 'decision', 'complaint']);
 
 /** Numbers as written: "84", "60%", "17.4". Skips IDs (CMP-48213, WP-210), crew names and clock times. */
 export function numberTokens(text: string): string[] {

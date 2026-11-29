@@ -3,6 +3,7 @@ import type {
   AskAnswer,
   AskStatus,
   AskTurn,
+  DemoCaseId,
   LinkCoverage,
   SourcesOverview,
   SourceSystem,
@@ -35,6 +36,9 @@ export interface ComplaintQuery {
   grade?: Grade | '';
   crewId?: string;
   revision?: Revision | '';
+  from?: string;
+  through?: string;
+  sort?: 'newest' | 'oldest';
   offset?: number;
   limit?: number;
 }
@@ -57,6 +61,7 @@ export interface ApiClient {
   syncSources(id: ScenarioId): Promise<SourcesOverview>;
   demoMissingBuild(id: ScenarioId, removed: boolean): Promise<SourcesOverview>;
   demoOutage(id: ScenarioId, system: SourceSystem, down: boolean): Promise<SourcesOverview>;
+  demoCase(id: ScenarioId, caseId: DemoCaseId, active: boolean): Promise<SourcesOverview>;
   ask(id: ScenarioId, question: string, history?: AskTurn[]): Promise<AskAnswer>;
   getLinkCoverage(id: ScenarioId): Promise<LinkCoverage>;
 }
@@ -100,6 +105,9 @@ function qs(q: ComplaintQuery): string {
   if (q.grade) p.set('grade', q.grade);
   if (q.crewId) p.set('crewId', q.crewId);
   if (q.revision) p.set('revision', q.revision);
+  if (q.from) p.set('from', q.from);
+  if (q.through) p.set('through', q.through);
+  if (q.sort) p.set('sort', q.sort);
   p.set('offset', String(q.offset ?? 0));
   p.set('limit', String(q.limit ?? 50));
   return p.toString();
@@ -123,6 +131,7 @@ const httpClient: ApiClient = {
   syncSources: (id) => request('POST', '/sources/sync', { scenarioId: id }),
   demoMissingBuild: (id, removed) => request('POST', '/demo/sources/missing-build', { scenarioId: id, removed }),
   demoOutage: (id, system, down) => request('POST', '/demo/sources/outage', { scenarioId: id, system, down }),
+  demoCase: (id, caseId, active) => request('POST', '/demo/sources/case', { scenarioId: id, caseId, active }),
   ask: (id, question, history) => request('POST', `/scenarios/${id}/ask`, { question, ...(history?.length ? { history } : {}) }),
   getLinkCoverage: (id) => request('GET', `/scenarios/${id}/analytics`),
 };

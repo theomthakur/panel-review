@@ -115,6 +115,34 @@ export const scriptedModel: AskModel = {
         'end_turn',
       );
     }
+    // "Trace CMP-48213 back to its drawing": one complaint's design trace, in a few sentences.
+    const traceId = question.match(/CMP-\d{5}/)?.[0];
+    if (traceId && /trace|drawing|revision|follow/i.test(question)) {
+      if (!r.get_complaint_evidence) return message([toolUse('get_complaint_evidence', { complaintId: traceId })], 'tool_use');
+      const f = r.get_complaint_evidence.citeFields ?? {};
+      const key = r.get_complaint_evidence.recordKey;
+      if (!key) return message([{ type: 'text', text: `I couldn't find ${traceId} in this investigation.` }], 'end_turn');
+      const status = String(f.trace ?? '').split(':')[0];
+      const text =
+        status === 'conflict'
+          ? [
+              `I can't verify the revision for ${traceId}: NetSuite and Arena disagree [[${key}|trace]].`,
+              `The factory record says rev C was built before Arena released rev C [[${key}|build_to_plm_revision]].`,
+              `Manufacturing engineering should check the work order with the Arena change analyst [[${key}|whoChecks]]. The full trace is under View evidence.`,
+            ]
+          : status === 'drawing_missing'
+            ? [
+                `The revision for ${traceId} is still verified: Procore, NetSuite and Arena agree on rev C [[${key}|trace]].`,
+                `Only the SolidWorks drawing link is missing, so engineering can't open the exact drawing behind that release [[${key}|release_to_drawing]].`,
+                `Design engineering should relink the released drawing in PDM [[${key}|whoChecks]]. The full trace is under View evidence.`,
+              ]
+            : [
+                `${traceId} traces cleanly: the installed panel, the factory build, the Arena release and its SolidWorks drawing all agree [[${key}|trace]].`,
+                `Arena shows the released parts list and the change order behind it [[${key}|build_to_plm_revision]].`,
+                `The full trace, with a link to each record, is under View evidence.`,
+              ];
+      return message([{ type: 'text', text: text.join(' ') }], 'end_turn');
+    }
     if (!r.get_decision_checks) {
       return message([toolUse('get_decision_checks', {}), toolUse('get_crew_breakdown', {})], 'tool_use');
     }

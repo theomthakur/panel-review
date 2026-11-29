@@ -136,10 +136,6 @@ export default function PageShell({ currentPage, onNavigate, user, children }: {
           ))}
         </nav>
         <div className="shell-sidebar-bottom" data-testid="sidebar-settings">
-          <div className="profile" title={`${user}: simulated demo user, no real sign-in`} data-testid="simulated-identity">
-            <span className="avatar" aria-hidden="true">PM</span>
-            <div className="shell-profile-label">{user}<span>Simulated demo user · PM</span></div>
-          </div>
           <div className="nav-group-label" id="settings-label">Appearance</div>
           <ThemeSwitch labelledBy="settings-label" />
           <button className="shell-collapse" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -149,6 +145,10 @@ export default function PageShell({ currentPage, onNavigate, user, children }: {
             <span className="shell-nav-label">Collapse sidebar</span>
             <span className="shell-tooltip" aria-hidden="true">Expand sidebar</span>
           </button>
+          <div className="profile" title={`${user}: simulated demo user, no real sign-in`} data-testid="simulated-identity">
+            <span className="avatar" aria-hidden="true">PM</span>
+            <div className="shell-profile-label">{user}<span>Simulated demo user · PM</span></div>
+          </div>
         </div>
       </aside>
       <div className="workspace" ref={workspace}>

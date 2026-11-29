@@ -18,6 +18,7 @@ Open [localhost:5173](http://localhost:5173). The two investigation scenarios wo
 1. In **Investigation**, select **One crew dominates**. The app recommends a field-ops installation check. Open **View evidence** to see why.
 2. Switch to **Crews balanced**. The overall counts are the same, and the result now calls for engineering review. Open the draft preview to see what would be sent for review.
 3. With an OpenRouter key configured, open **Ask AI**, choose **Tell me about the complaints**, and use **View evidence** to check the numbers in the reply.
+4. Follow one complaint back to its drawing. See [Trace one complaint to the design](#trace-one-complaint-to-the-design).
 
 ## Try the workspace
 
@@ -29,6 +30,7 @@ Pick a **Demo scenario** at the top. Each one is explained in one sentence:
 
 **View evidence** opens a side panel with:
 - how many complaints we could verify;
+- one complaint followed back to its drawing (Procore → NetSuite → Arena PLM → SolidWorks PDM);
 - the decision checks;
 - the crew breakdown;
 - the written report.
@@ -38,13 +40,38 @@ Every request still goes read-only → preview → explicit confirmation.
 ## Sources and sync
 
 `npm run dev` starts three processes:
-- **Mock source systems** on :3002, built from the existing fixtures. Each system has its own endpoint: `/complaints|procore|netsuite|plm|sheets/:scenario`.
+- **Mock source systems** on :3002, built from the existing fixtures. Each system has its own endpoint: `/complaints|procore|netsuite|plm|pdm|sheets/:scenario`. `plm` is a mock **Arena PLM** (released revisions, parts lists, change orders). `pdm` is a mock **SolidWorks PDM** (drawing file versions and the version linked to each Arena release). Both use sample metadata, with no CAD files or vendor accounts.
 - **The API server** on :3001. It pulls each source over HTTP into raw staging, keeps the last good snapshot when a pull fails, and joins the snapshots into the redacted view the dashboard and Ask AI read.
 - **The web app** on :5173.
 
-The **Sources** page shows each source's last successful sync, record count, data-as-of time, and any error, with a **Sync now** button. **Demo controls** has the two source simulations, which only take effect after Sync now, plus **Reset demo**:
-1. **Missing NetSuite build:** remove build `WO-10332` (CMP-48213's panel P-7731), sync, and the evidence chain breaks. Restore it, sync, and the chain is verified again.
-2. **Source outage:** make one source return 503, sync, and the app keeps that source's last good snapshot, showing its age and the error.
+The **Sources** page shows each source's last successful sync, record count, data-as-of time, and any error, with a **Sync now** button. **Demo controls** has these source simulations, plus **Reset demo**. They only take effect after Sync now:
+1. **Design trace cases** for CMP-48213: a factory revision that conflicts with Arena, and a missing drawing link. See the next section.
+2. **Missing NetSuite build:** remove build `WO-10332` (CMP-48213's panel P-7731), sync, and the evidence chain breaks. Restore it, sync, and the chain is verified again.
+3. **Source outage:** make one source return 503, sync, and the app keeps that source's last good snapshot, showing its age and the error.
+
+## Trace one complaint to the design
+
+Complaint CMP-48213 is followed back through four systems. Each record has a link (synthetic `*.example.test`) and a sentence on what it proves:
+
+| System | Record | What it proves |
+|---|---|---|
+| Procore | install `INS-…` | Panel serial P-7731 was installed in this home's bathroom wall |
+| NetSuite | build `WO-…` | The factory built P-7731 against BOM rev C, and when |
+| Arena PLM | `PLM-WP-210-C`, its parts list, change order `ECO-0412` | Rev C was the released design on the build date, with its parts and approvals |
+| SolidWorks PDM | link `LINK-WP-210-C`, drawing `WP-210.SLDDRW@7` | The exact drawing file version released with rev C |
+
+Walkthrough:
+1. **Clean trace.** In **Investigation**, open **View evidence** → **Follow one complaint**. Every link reads *Linked*, and the result says the revision is verified and the drawing is linked.
+2. **Conflicting revision.** In **Demo controls**, under *Factory revision doesn't match Arena*, press **Change the NetSuite record**, then **Sync now**. The NetSuite build now says rev C was built on 2025-02-18, before Arena released rev C on 2025-03-01. The trace shows:
+   - which link disagrees: *Build revision to released design (Arena PLM)*, marked *Conflicting*, with both records;
+   - why the revision can't be verified: the app can't tell which revision is in the wall;
+   - who should check: manufacturing engineering, with the Arena change analyst.
+
+   The complaint counts as *conflicting* and is left out of the rates until the records agree.
+3. **Missing drawing link only.** Undo the conflict, then press **Remove the PDM link** and **Sync now**. NetSuite and Arena still agree, so the complaint stays verified, and the rates and decision don't change. The drawing link appears as its own gap, and design engineering is named to relink it. **Analytics** counts these under *Drawing link missing*.
+4. **Ask AI.** Ask **Trace CMP-48213 back to its drawing**. The reply is a few sentences: whether the revision is verified, which link disagrees or is missing, and who should check. **View evidence** → the complaint record → **Open the full evidence chain** shows every record.
+
+Undo each case and **Sync now** to return to the clean trace. The investigation stays read-only. Engineering approval still happens only through the existing draft change request → preview → confirm flow, and in the PLM after that.
 
 ## Analytics
 
@@ -99,7 +126,7 @@ npm run e2e:ask     # Ask panel: both questions x both scenarios, scripted model
 
 - **Data layer:** the demo stores data in memory. The raw, core and serving layers model the proposed Postgres design, with synthetic personal data kept in raw staging.
 - **AI:** the investigation summary is a deterministic template. Ask AI uses a live model when configured. The server computes the checks, controls which action can be taken, and verifies the figures in chat replies.
-- **Demo scope:** the source systems, identities, IDs and links are simulated. Drafts stay in the demo.
+- **Demo scope:** the source systems, identities, IDs and links are simulated. Arena PLM and SolidWorks PDM are named because Veev's public job posting names them. The records here are invented sample metadata, not data from either product. Drafts stay in the demo.
 
 ## Development
 

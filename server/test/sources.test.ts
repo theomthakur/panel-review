@@ -37,7 +37,7 @@ describe('pulling sources over HTTP from the mock source server', () => {
     expect(((await fetch(`${base}/plm/balanced-crews`).then((r) => r.json())) as { data: { xref: unknown[] } }).data.xref.length).toBeGreaterThan(0);
     useTransport(httpTransport(base));
     const run = await syncAll();
-    expect(run).toMatchObject({ ok: 10, failed: 0 }); // 5 systems x 2 scenarios
+    expect(run).toMatchObject({ ok: 12, failed: 0 }); // 6 systems x 2 scenarios
     const inv = buildInvestigation('balanced-crews', actor);
     expect(inv.headline.revC).toMatchObject({ leakHomes: 41, verifiedHomes: 180 });
     expect(inv.headline.revB).toMatchObject({ leakHomes: 9, verifiedHomes: 210 });
@@ -65,7 +65,7 @@ describe('pulling sources over HTTP from the mock source server', () => {
   it('an unreachable source server is an error, not a crash', async () => {
     useTransport(httpTransport('http://127.0.0.1:1'));
     const run = await syncAll();
-    expect(run.failed).toBe(10);
+    expect(run.failed).toBe(12);
     expect(run.failures[0].error).toMatch(/Could not reach/);
     expect(getCore('balanced-crews').complaints.length).toBe(140); // last good snapshot
   });
@@ -93,7 +93,7 @@ describe('demo 1: a complaint whose NetSuite build record is missing', () => {
     await syncAll();
     const fixed = evidenceChain(getCore('balanced-crews'), 'CMP-48213')!;
     expect(fixed.grade).toBe('verified');
-    expect(fixed.links.map((l) => l.status)).toEqual(['linked', 'linked', 'linked', 'linked', 'none_found']);
+    expect(fixed.links.map((l) => l.status)).toEqual(['linked', 'linked', 'linked', 'linked', 'linked', 'none_found']);
     const v2 = buildInvestigation('balanced-crews', actor);
     expect(v2.coverage.byGrade.verified).toBe(v0.coverage.byGrade.verified);
     expect(v2.evidenceVersion).toBe(v0.evidenceVersion); // same data, same version
@@ -116,7 +116,7 @@ describe('demo 2: a source outage (in-process transport)', () => {
 describe('sources API', () => {
   it('GET /api/sources, POST /api/sources/sync, and the demo controls', async () => {
     const o = (await request(app).get('/api/sources?scenarioId=balanced-crews').expect(200)).body as SourcesOverview;
-    expect(o.sources.map((s) => s.sourceSystem)).toEqual(['complaints', 'procore', 'netsuite', 'plm', 'sheets']);
+    expect(o.sources.map((s) => s.sourceSystem)).toEqual(['complaints', 'procore', 'netsuite', 'plm', 'pdm', 'sheets']);
     expect(o.sources.every((s) => s.sync?.ok)).toBe(true);
     expect(o.demo.missingBuild.removed).toBe(false);
 

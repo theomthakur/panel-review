@@ -19,7 +19,7 @@ import {
 import { audit, auditLogNewestFirst } from './audit';
 import { resetState, state } from './state';
 import { currentTransport, freshnessFor, isReady, lastSyncRun, syncAll } from './sources/ingest';
-import { SOURCE_SYSTEMS } from './sources/fixture-sources';
+import { DEMO_CASE_IDS, SOURCE_SYSTEMS, demoCases } from './sources/fixture-sources';
 import { askInvestigation } from './ask/agent';
 import { demoIdentity } from './ask/identity';
 import { resolveModel } from './ask/model';
@@ -125,11 +125,24 @@ export function buildRouter(): Router {
     const crewId = q.crewId === undefined || q.crewId === '' ? undefined : String(q.crewId);
     if (grade && !GRADES.includes(grade as Grade)) return sendError(res, 400, 'bad_request', `Unknown grade: ${grade}`);
     if (revision && revision !== 'B' && revision !== 'C') return sendError(res, 400, 'bad_request', 'revision must be B or C');
+    const { from, through, sort } = q;
+    const validDate = (value: unknown): value is string => {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      const date = new Date(value);
+      return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    };
+    if ((from !== undefined && !validDate(from)) || (through !== undefined && !validDate(through))) {
+      return sendError(res, 400, 'bad_request', 'Use valid YYYY-MM-DD dates for from and through.');
+    }
+    if (from && through && from > through) return sendError(res, 400, 'bad_request', 'Start date must be on or before end date.');
+    if (sort !== undefined && sort !== 'newest' && sort !== 'oldest') {
+      return sendError(res, 400, 'bad_request', 'Sort must be newest or oldest.');
+    }
     const offset = parseIntParam(q.offset, 0);
     const limitRaw = parseIntParam(q.limit, 50);
     if (offset === null || limitRaw === null) return sendError(res, 400, 'bad_request', 'offset and limit must be non-negative integers');
     const limit = Math.min(limitRaw, MAX_LIMIT);
-    res.json(listComplaints(getCore(id), { grade: grade as Grade | undefined, revision: revision as Revision | undefined, crewId, offset, limit }));
+    res.json(listComplaints(getCore(id), { grade: grade as Grade | undefined, revision: revision as Revision | undefined, crewId, from, through, sort, offset, limit }));
   });
 
   r.get('/scenarios/:id/analytics', (req, res) => {
@@ -172,7 +185,9 @@ export function buildRouter(): Router {
       serverTime: new Date().toISOString(),
       sources: freshnessFor(id).map((s) => ({ ...s, endpoint: t.baseUrl ? `${t.baseUrl}/${s.sourceSystem}/${id}` : `in-process://${s.sourceSystem}/${id}` })),
       lastRun: run ? { startedAt: run.startedAt, finishedAt: run.finishedAt, ok: run.ok, failed: run.failed } : null,
-      demo: demoState ? { missingBuild: demoState.missingBuild, outages: demoState.outages } : null,
+      demo: demoState
+        ? { missingBuild: demoState.missingBuild, outages: demoState.outages, cases: demoCases(id).map((c) => ({ ...c, active: (demoState.cases ?? []).includes(c.id) })) }
+        : null,
     };
   }
   const scenarioParam = (req: Request): ScenarioId => {
@@ -216,6 +231,21 @@ export function buildRouter(): Router {
       const mb = st.missingBuild;
       await t.admin.setRecord('netsuite', mb.scenarioId, mb.buildId, req.body.removed);
       audit({ user: userOf(req), agent: null, mode: 'read_only_investigation', action: 'demo_source_record', target: `netsuite ${mb.buildId}`, decision: 'allowed', detail: `Demo: NetSuite build ${mb.buildId} (complaint ${mb.complaintId}) ${req.body.removed ? 'removed from' : 'restored to'} the source. Takes effect on the next sync.` });
+      res.json(await overview(scenarioParam(req)));
+    } catch (e) {
+      next(e);
+    }
+  });
+
+  // Design-trace demo cases: change the traced complaint's NetSuite or SolidWorks PDM record
+  // at the mock source. Like every source change, nothing changes in the app until the next sync.
+  r.post('/demo/sources/case', async (req, res, next) => {
+    try {
+      const { caseId, active } = req.body ?? {};
+      if (!(DEMO_CASE_IDS as string[]).includes(caseId) || typeof active !== 'boolean') return sendError(res, 400, 'bad_request', `caseId must be one of ${DEMO_CASE_IDS.join(', ')}, and active true or false.`);
+      await currentTransport().admin.setCase(caseId, active);
+      const c = demoCases(scenarioParam(req)).find((x) => x.id === caseId)!;
+      audit({ user: userOf(req), agent: null, mode: 'read_only_investigation', action: 'demo_source_case', target: `${c.system} ${c.recordId}`, decision: 'allowed', detail: `Demo: "${c.title}" ${active ? 'turned on' : 'turned off'} at the mock source (both scenarios). Takes effect on the next sync.` });
       res.json(await overview(scenarioParam(req)));
     } catch (e) {
       next(e);

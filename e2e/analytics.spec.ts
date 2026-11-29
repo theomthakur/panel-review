@@ -16,7 +16,7 @@ test('evidence quality: coverage, missing build/revision links and last sync, la
   await expect(page.getByTestId('kpi-missing-build')).toContainText('47');
   await expect(page.getByTestId('kpi-missing-revision')).toContainText('25');
   await expect(page.getByTestId('funnel-panel_to_build_record')).toContainText('93 linked, 47 missing');
-  for (const s of ['complaints', 'procore', 'netsuite', 'plm', 'sheets']) {
+  for (const s of ['complaints', 'procore', 'netsuite', 'plm', 'pdm', 'sheets']) {
     await expect(page.getByTestId(`analytics-sync-${s}`)).toContainText('Synced');
   }
   // an example opens the same evidence chain the Complaints page shows
@@ -74,9 +74,24 @@ test('ROI calculator updates when an assumption changes, and is labelled as an e
   await expect(page.getByTestId('roi-net')).toHaveText('−$900');
   await expect(page.getByTestId('roi-breakeven')).toContainText('48 investigations');
   await expect(page.getByTestId('roi-results')).toContainText('not a measured Veev result');
-  await expect(page.getByTestId('kpi-row-time')).toBeVisible();
-  await expect(page.getByTestId('kpi-row-coverage')).toContainText('60%');
+  const kpis = page.getByTestId('kpi-table');
+  await expect(kpis.getByRole('rowheader')).toHaveText([
+    'Time to answer a complaint question',
+    'Verified revision coverage',
+    'Sheet reconciliation time',
+    'Adoption',
+    'Answer quality',
+    'Net capacity value',
+    'Safety',
+  ]);
+  await expect(page.getByTestId('kpi-row-time')).toContainText('Under 1 hour (median)');
+  await expect(page.getByTestId('kpi-row-coverage')).toContainText('At least 80%');
+  await expect(page.getByTestId('kpi-row-coverage')).toContainText('60% (84 of 140 synthetic complaints)');
   await expect(page.getByTestId('kpi-row-reconciliation')).toContainText('Not measured');
+  await expect(page.getByTestId('kpi-row-adoption')).toContainText('at least 80%');
+  await expect(page.getByTestId('kpi-row-quality')).toContainText('9 in 10 sampled claims');
+  await expect(page.getByTestId('kpi-row-value')).toContainText('Estimated +$1,050');
+  await expect(page.getByTestId('kpi-row-safety')).toContainText('Zero agent writes');
 });
 
 test('Analytics at mobile width: no horizontal scroll, chart and ROI usable', async ({ page }) => {

@@ -15,7 +15,7 @@ async function openScenario(page: Page, id: (typeof SCENARIOS)[number]) {
   await page.getByTestId('tab-ask').click();
   await expect(page.getByTestId('ask-panel')).toBeVisible();
   await expect(page.getByTestId('ask-scenario')).toHaveAttribute('data-scenario', id);
-  await expect(page.getByTestId('ask-model-status')).toContainText('not live'); // scripted model is labelled
+  await expect(page.getByTestId('ask-model-status')).toContainText('Scripted demo'); // scripted model is labelled
   await expect(page.getByTestId('ask-identity')).toContainText('Simulated demo identity: pm.alex');
   await expect(page.getByTestId('simulated-identity')).toContainText('Simulated demo user');
 }
@@ -317,5 +317,62 @@ test('a source outage that changes the answer is mentioned in the reply', async 
   } finally {
     await request.post('/api/demo/sources/outage', { data: { system: 'netsuite', down: false } });
     await request.post('/api/sources/sync', { data: {} });
+  }
+});
+
+test('trace one complaint: a short answer for the clean trace, the conflict and the missing drawing; evidence opens on request', async ({ page, request }) => {
+  const setCase = async (caseId: string, active: boolean) => {
+    await request.post('/api/demo/sources/case', { data: { caseId, active } });
+    await request.post('/api/sources/sync', { data: {} });
+  };
+  await setCase('revision-conflict', false);
+  await setCase('missing-drawing', false);
+  try {
+    await openScenario(page, 'balanced-crews');
+    // The starter question is offered on an empty chat.
+    await page.getByRole('button', { name: 'Trace CMP-48213 back to its drawing' }).click();
+    let answer = page.getByTestId('ask-answer').last();
+    await expect(answer).toHaveAttribute('data-citations', 'passed');
+    let text = page.getByTestId('ask-answer-text').last();
+    await expect(text).toContainText('CMP-48213 traces cleanly');
+    await expect(text).toContainText('View evidence');
+    expect((await text.innerText()).split(/(?<=\.)\s+/).filter(Boolean).length).toBeLessThanOrEqual(4);
+
+    // More detail only when asked: View evidence -> the complaint record -> the full chain.
+    await page.getByTestId('ask-view-evidence').last().click();
+    await expect(page.getByTestId('ask-tool-get_complaint_evidence')).toHaveAttribute('data-status', 'ok');
+    await page.locator('[data-testid^="ask-record-complaint"]').first().click();
+    await expect(page.getByTestId('citation-inspector')).toContainText('release_to_drawing');
+    await page.getByTestId('citation-open-context').click();
+    await expect(page.getByTestId('trace-result')).toHaveAttribute('data-status', 'verified');
+    await expect(page.getByTestId('link-release_to_drawing')).toHaveAttribute('data-status', 'linked');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('ask-panel')).toBeVisible();
+
+    // Conflict: says the revision can't be verified, which link disagrees, and who checks.
+    await setCase('revision-conflict', true);
+    await ask(page, 'Trace CMP-48213 back to its drawing');
+    answer = page.getByTestId('ask-answer').last();
+    await expect(answer).toHaveAttribute('data-citations', 'passed');
+    text = page.getByTestId('ask-answer-text').last();
+    await expect(text).toContainText("can't verify the revision");
+    await expect(text).toContainText('before Arena released rev C');
+    await expect(text).toContainText('Manufacturing engineering');
+    await page.getByTestId('ask-view-evidence').last().click();
+    await expect(page.getByTestId('ask-gaps')).toContainText('conflicting');
+    await page.getByRole('button', { name: 'Close' }).click();
+
+    // Missing drawing only: the revision is still verified; the drawing is a separate gap.
+    await setCase('revision-conflict', false);
+    await setCase('missing-drawing', true);
+    await ask(page, 'Trace CMP-48213 back to its drawing');
+    text = page.getByTestId('ask-answer-text').last();
+    await expect(page.getByTestId('ask-answer').last()).toHaveAttribute('data-citations', 'passed');
+    await expect(text).toContainText('still verified');
+    await expect(text).toContainText('Only the SolidWorks drawing link is missing');
+    await expect(text).toContainText('Design engineering');
+  } finally {
+    await setCase('revision-conflict', false);
+    await setCase('missing-drawing', false);
   }
 });

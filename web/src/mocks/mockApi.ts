@@ -91,7 +91,13 @@ export const mockApi: ApiClient = {
       .filter((c) => !q.grade || c.grade === q.grade)
       .filter((c) => !q.crewId || c.crewId === q.crewId)
       .filter((c) => !q.revision || c.revision === q.revision)
-      .sort((a, b) => a.id.localeCompare(b.id));
+      .filter((c) => !q.from || c.receivedAt.slice(0, 10) >= q.from)
+      .filter((c) => !q.through || c.receivedAt.slice(0, 10) <= q.through)
+      .sort((a, b) => {
+        if (!q.sort) return a.id.localeCompare(b.id);
+        const byDate = Date.parse(a.receivedAt) - Date.parse(b.receivedAt);
+        return (q.sort === 'oldest' ? byDate : -byDate) || a.id.localeCompare(b.id);
+      });
     return delay({ items: all.slice(offset, offset + limit).map(toSummary), total: all.length, offset, limit });
   },
 
@@ -265,6 +271,9 @@ export const mockApi: ApiClient = {
     throw new ApiRequestError(503, 'mock_only', 'Mock API: source sync runs only against the real server.');
   },
   demoMissingBuild: async () => {
+    throw new ApiRequestError(503, 'mock_only', 'Mock API: demo controls run only against the real server.');
+  },
+  demoCase: async () => {
     throw new ApiRequestError(503, 'mock_only', 'Mock API: demo controls run only against the real server.');
   },
   demoOutage: async () => {

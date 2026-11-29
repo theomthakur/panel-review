@@ -94,7 +94,8 @@ const sources: SourceFreshness[] = [
   { sourceSystem: 'complaints', label: 'Complaints system', lastSyncedAt: '2026-11-27T14:40:00Z', freshnessTargetMinutes: 60, stale: false },
   { sourceSystem: 'procore', label: 'Procore', lastSyncedAt: '2026-11-27T14:45:00Z', freshnessTargetMinutes: 60, stale: false },
   { sourceSystem: 'netsuite', label: 'NetSuite', lastSyncedAt: '2026-11-27T14:30:00Z', freshnessTargetMinutes: 60, stale: false },
-  { sourceSystem: 'plm', label: 'PLM', lastSyncedAt: '2026-11-27T14:20:00Z', freshnessTargetMinutes: 60, stale: false },
+  { sourceSystem: 'plm', label: 'Arena PLM', lastSyncedAt: '2026-11-27T14:20:00Z', freshnessTargetMinutes: 60, stale: false },
+  { sourceSystem: 'pdm', label: 'SolidWorks PDM', lastSyncedAt: '2026-11-27T14:25:00Z', freshnessTargetMinutes: 60, stale: false },
   { sourceSystem: 'sheets', label: 'Field-issue Sheet', lastSyncedAt: '2026-11-27T12:10:00Z', freshnessTargetMinutes: 60, stale: true },
 ];
 
@@ -265,18 +266,23 @@ export function buildEvidence(c: InternalComplaint): EvidenceChain {
     ? rec('netsuite', c.buildId, `https://netsuite.example.test/builds/${c.buildId}`, 'v1', `Build record ${c.buildId}: BOM rev ${c.revision} consumed for serial ${c.serial}.`)
     : null;
   const plm = c.revision
-    ? rec('plm', `PLM-WP-210-${c.revision}`, `https://plm.example.test/items/WP-210/rev/${c.revision}`, c.revision === 'C' ? 'v3' : 'v2', `WP-210 rev ${c.revision} (wet-area wall panel).`)
+    ? rec('plm', `PLM-WP-210-${c.revision}`, `https://arena.example.test/items/WP-210/revisions/${c.revision}`, c.revision === 'C' ? 'v3' : 'v2', `WP-210 rev ${c.revision} (wet-area wall panel).`)
+    : null;
+  const drawing = c.revision
+    ? rec('pdm', `WP-210.SLDDRW@${c.revision === 'C' ? 7 : 4}`, `https://pdm.example.test/vault/WP-210/WP-210.SLDDRW?version=${c.revision === 'C' ? 7 : 4}`, 'v1', `SolidWorks PDM drawing WP-210.SLDDRW (sample metadata).`)
     : null;
   const sheet = rec('sheets', `ROW-${c.sheetRow}`, `https://sheets.example.test/field-issues#${c.sheetRow}`, 'v5', `Field-issue Sheet checked for ${c.homeId}.`);
 
   const link = (step: EvidenceLink['step'], label: string, status: EvidenceLink['status'], method: string, note: string, records: (SourceRecord | null)[]): EvidenceLink => ({
-    step, label, status, method, note, records: records.filter((r): r is SourceRecord => r !== null),
+    step, label, status, method, note, owner: null,
+    records: records.filter((r): r is SourceRecord => r !== null).map((r) => ({ ...r, proves: `Mock record from ${r.sourceSystem}.` })),
   });
   const L = {
     c2h: 'Complaint → home',
     h2p: 'Home → installed panel',
     p2b: 'Panel → build record',
     b2r: 'Build → PLM revision',
+    r2d: 'Released design → drawing (SolidWorks PDM)',
     fc: 'Field changes after install',
   };
 
@@ -290,6 +296,7 @@ export function buildEvidence(c: InternalComplaint): EvidenceChain {
         link('home_to_installed_panel', L.h2p, 'linked', 'Procore install record', `Serial ${c.serial} installed by ${c.crewName} (${c.region}).`, [install]),
         link('panel_to_build_record', L.p2b, 'linked', 'NetSuite build record', `Build ${c.buildId} consumed BOM rev ${c.revision}.`, [build]),
         link('build_to_plm_revision', L.b2r, 'linked', 'NetSuite ↔ PLM xref mapping', `NetSuite rev ${c.revision} maps to PLM-WP-210-${c.revision}.`, [plm]),
+        link('release_to_drawing', L.r2d, drawing ? 'linked' : 'missing', 'SolidWorks PDM release link', drawing ? 'Drawing linked to the Arena release.' : 'No revision, so no drawing.', [drawing]),
         link('field_changes_after_install', L.fc, 'none_found', 'Procore change events + Field-issue Sheet', 'No field change recorded in Procore or the Sheet. The Sheet is stale (data as of 12:10Z).', [sheet]),
       ];
       break;
@@ -300,6 +307,7 @@ export function buildEvidence(c: InternalComplaint): EvidenceChain {
         link('home_to_installed_panel', L.h2p, 'missing', 'Procore install record', 'No panel serial recorded at installation.', []),
         link('panel_to_build_record', L.p2b, 'missing', 'NetSuite build record', 'Cannot find a build record without a serial.', []),
         link('build_to_plm_revision', L.b2r, 'inferred', 'PLM effectivity at build date', `Rev ${c.revision} was effective at the home's build date (intent, not proof).`, [plm]),
+        link('release_to_drawing', L.r2d, drawing ? 'linked' : 'missing', 'SolidWorks PDM release link', drawing ? 'Drawing linked to the Arena release.' : 'No revision, so no drawing.', [drawing]),
         link('field_changes_after_install', L.fc, 'none_found', 'Procore change events + Field-issue Sheet', 'No field change recorded.', [sheet]),
       ];
       break;
@@ -310,6 +318,7 @@ export function buildEvidence(c: InternalComplaint): EvidenceChain {
         link('home_to_installed_panel', L.h2p, 'linked', 'Procore install record', `Serial ${c.serial} installed by ${c.crewName} (${c.region}).`, [install]),
         link('panel_to_build_record', L.p2b, 'linked', 'NetSuite build record', `Build ${c.buildId} consumed BOM rev ${c.revision}.`, [build]),
         link('build_to_plm_revision', L.b2r, 'linked', 'NetSuite ↔ PLM xref mapping', `NetSuite rev ${c.revision} maps to PLM-WP-210-${c.revision}.`, [plm]),
+        link('release_to_drawing', L.r2d, drawing ? 'linked' : 'missing', 'SolidWorks PDM release link', drawing ? 'Drawing linked to the Arena release.' : 'No revision, so no drawing.', [drawing]),
         link('field_changes_after_install', L.fc, 'changed', 'Procore change events', 'Procore change event: membrane replaced after installation.', [
           rec('procore', `CE-${c.serial}`, `https://procore.example.test/projects/${c.homeId}/installs/${c.serial}`, 'v2', 'Change event: shower-wall membrane replaced.'),
         ]),
@@ -322,6 +331,7 @@ export function buildEvidence(c: InternalComplaint): EvidenceChain {
         link('home_to_installed_panel', L.h2p, 'missing', 'Procore install record', 'No panel serial recorded at installation.', []),
         link('panel_to_build_record', L.p2b, 'missing', 'NetSuite build record', 'No serial, so no build record.', []),
         link('build_to_plm_revision', L.b2r, 'missing', 'NetSuite ↔ PLM xref mapping', 'No build record to map.', []),
+        link('release_to_drawing', L.r2d, drawing ? 'linked' : 'missing', 'SolidWorks PDM release link', drawing ? 'Drawing linked to the Arena release.' : 'No revision, so no drawing.', [drawing]),
         link('field_changes_after_install', L.fc, 'none_found', 'Procore change events + Field-issue Sheet', 'No field change recorded.', [sheet]),
       ];
   }
@@ -329,6 +339,9 @@ export function buildEvidence(c: InternalComplaint): EvidenceChain {
     complaint: { ...toSummary(c), customer: '[restricted]' },
     grade: c.grade,
     gradeReason,
+    trace: c.grade === 'verified'
+      ? { status: 'verified', summary: 'Mock: every link agrees.', owner: null }
+      : { status: c.grade === 'modified' ? 'modified' : 'incomplete', summary: 'Mock: the trace is not complete.', owner: null },
     links,
   };
 }
@@ -512,6 +525,7 @@ function buildInvestigation(id: ScenarioId): Investigation {
 
   return {
     evidenceVersion: 'ev-mock',
+    traceComplaintId: 'CMP-48213',
     scenarioId: id,
     question: QUESTION,
     generatedAt: NOW,

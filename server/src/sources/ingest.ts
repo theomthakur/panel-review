@@ -12,7 +12,8 @@ import { FIXED_NOW_MS } from '../config';
 import { SCENARIO_SPECS, type RawDataset } from '../data/raw';
 import { buildCore, type CoreDataset } from '../data/core';
 import { SOURCE_FIXTURES } from '../data/sources';
-import { SOURCE_SYSTEMS, mockState, readSource, resetMock, setOutage, setRecordRemoved, type SourcePayload } from './fixture-sources';
+import { SOURCE_SYSTEMS, mockState, readSource, resetMock, setCase, setOutage, setRecordRemoved, type SourcePayload } from './fixture-sources';
+import type { DemoCaseId } from '../types';
 
 type MockState = ReturnType<typeof mockState>;
 
@@ -23,6 +24,7 @@ export interface SourceTransport {
   admin: {
     setRecord(system: SourceSystem, scenarioId: ScenarioId, recordId: string, removed: boolean): Promise<MockState>;
     setOutage(system: SourceSystem, down: boolean): Promise<MockState>;
+    setCase(caseId: DemoCaseId, active: boolean): Promise<MockState>;
     state(): Promise<MockState>;
     reset(): Promise<MockState>;
   };
@@ -36,6 +38,7 @@ export function inProcessTransport(): SourceTransport {
     admin: {
       setRecord: async (system, id, recordId, removed) => (setRecordRemoved(id, system, recordId, removed), mockState()),
       setOutage: async (system, down) => (setOutage(system, down), mockState()),
+      setCase: async (caseId, active) => (setCase(caseId, active), mockState()),
       state: async () => mockState(),
       reset: async () => (resetMock(), mockState()),
     },
@@ -64,6 +67,7 @@ export function httpTransport(baseUrl: string): SourceTransport {
       setRecord: (system, scenarioId, recordId, removed) =>
         call('/admin/records', { method: 'POST', body: JSON.stringify({ system, scenarioId, recordId, removed }) }),
       setOutage: (system, down) => call('/admin/outage', { method: 'POST', body: JSON.stringify({ system, down }) }),
+      setCase: (caseId, active) => call('/admin/cases', { method: 'POST', body: JSON.stringify({ caseId, active }) }),
       state: () => call('/admin/state'),
       reset: () => call('/admin/reset', { method: 'POST', body: '{}' }),
     },
@@ -164,6 +168,9 @@ function rebuild(id: ScenarioId): void {
     procoreChangeEvents: [],
     netsuiteBuilds: [],
     plmRevisions: [],
+    plmChanges: [],
+    pdmFiles: [],
+    pdmLinks: [],
     sheetRows: [],
     xref: [],
     asOf: {},

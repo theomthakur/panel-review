@@ -214,7 +214,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visib
 .src-snapshot { color: var(--warn); font-size: 12px; }
 .sources-table td { vertical-align: top; }
 .sources-table .endpoint { font-size: 11px; color: var(--subtle); overflow-wrap: anywhere; }
-.demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
 .demo-card { border: 1px dashed var(--border-strong); border-radius: 8px; padding: 14px 16px; background: var(--surface); }
 .demo-card h3 { margin: 0 0 6px; font-size: 14px; }
 .demo-card .chain-state { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }

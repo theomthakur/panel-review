@@ -22,7 +22,7 @@ interface Props {
   outcome: Outcome | null; // picks the starter questions that fit this scenario
   // The scenario's current server numbers, shown as Counts in the evidence panel when the
   // answer was built on the same evidence version.
-  facts: Pick<Investigation, 'evidenceVersion' | 'coverage' | 'headline'> | null;
+  facts: Pick<Investigation, 'evidenceVersion' | 'coverage' | 'headline' | 'traceComplaintId'> | null;
   // Owned by App so each scenario keeps its own conversation, and it survives opening a citation elsewhere.
   entries: AskEntry[];
   setEntries: (update: (prev: AskEntry[]) => AskEntry[]) => void;
@@ -338,7 +338,8 @@ export default function AskPanel({ scenarioId, scenarioName, outcome, facts, ent
     'Tell me about the complaints',
     outcome === 'inconclusive' ? 'Why is this inconclusive?' : 'Why are we sending rev C to engineering?',
     'What should I do next?',
-  ];
+    facts ? `Trace ${facts.traceComplaintId} back to its drawing` : null,
+  ].filter((q): q is string => !!q);
   const suggestions = entries.length === 0 ? starters : FOLLOW_UPS;
 
   return (
@@ -347,8 +348,8 @@ export default function AskPanel({ scenarioId, scenarioName, outcome, facts, ent
         <span className="chat-title">
           Conversation <span className="muted" data-testid="ask-scenario" data-scenario={scenarioId}>· {scenarioName}</span>
         </span>
-        <span className={`pill ${ready ? (s!.live ? 'pill-ok' : 'pill-warn') : 'pill-warn'}`} data-testid="ask-model-status">
-          {!s ? 'Checking model…' : s.available ? (s.live ? `Live · ${s.model}` : `${s.model} · not live`) : 'Model not configured'}
+        <span className={`pill ${ready ? (s!.live ? 'pill-ok' : 'pill-warn') : 'pill-warn'}`} data-testid="ask-model-status" title={s?.model ?? undefined}>
+          {!s ? 'Checking model…' : s.available ? (s.live ? 'Live model' : 'Scripted demo') : 'Model not configured'}
         </span>
         {entries.length > 0 && (
           <button type="button" className="btn btn-ghost btn-sm" data-testid="ask-clear" disabled={busy} onClick={() => { setEntries(() => []); input.current?.focus(); }}>
@@ -367,8 +368,8 @@ export default function AskPanel({ scenarioId, scenarioName, outcome, facts, ent
       <ol className="chat-thread" aria-live="polite" aria-label="Messages">
         {entries.length === 0 && (
           <li className="chat-empty">
-            <p><strong>Ask anything about this scenario's leak complaints.</strong></p>
-            <p className="muted small">Try one of the questions below. Each reply has a View evidence button with the records behind it.</p>
+            <p><strong>What would you like to know about the leaks?</strong></p>
+            <p className="muted small">Open View evidence to see the records behind a reply.</p>
           </li>
         )}
         {entries.map((e) => (

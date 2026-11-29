@@ -5,7 +5,9 @@
 export type ScenarioId = 'balanced-crews' | 'one-crew-dominates';
 export type Revision = 'B' | 'C';
 export type Grade = 'verified' | 'inferred' | 'modified' | 'unknown' | 'conflicting';
-export type SourceSystem = 'complaints' | 'procore' | 'netsuite' | 'plm' | 'sheets';
+// 'plm' is Arena PLM (released designs, parts lists, change orders); 'pdm' is SolidWorks PDM
+// (drawing files and the file version linked to each Arena release). Both are mock sources.
+export type SourceSystem = 'complaints' | 'procore' | 'netsuite' | 'plm' | 'pdm' | 'sheets';
 export type CheckId =
   | 'coverage'
   | 'concentration'
@@ -76,7 +78,21 @@ export interface SourcesOverview {
   demo: {
     missingBuild: { scenarioId: ScenarioId; complaintId: string; serial: string; buildId: string; removed: boolean };
     outages: SourceSystem[];
+    cases: DemoCase[]; // design-trace cases; each applies to both scenarios on the next sync
   };
+}
+
+// A demo change to the mock source data behind the traced complaint. Nothing changes in
+// the app until the next sync.
+export type DemoCaseId = 'revision-conflict' | 'missing-drawing';
+export interface DemoCase {
+  id: DemoCaseId;
+  title: string; // "Factory revision doesn't match Arena"
+  description: string; // one sentence: what changes at the source
+  system: SourceSystem; // the source the change is made in
+  recordId: string; // the source record that changes (for this scenario)
+  complaintId: string; // the complaint whose trace shows it
+  active: boolean; // set at the source (takes effect on the next sync)
 }
 
 export interface RateCell {
@@ -194,6 +210,8 @@ export interface Investigation {
   decision: Decision;
   narrative: Narrative;
   thresholds: Thresholds;
+  // The complaint the evidence panel follows from Procore back to the SolidWorks drawing.
+  traceComplaintId: string;
   // Fingerprint of everything the decision rests on (rates, checks, coverage, sources,
   // source-sync counter). A preview made on one version can't be confirmed on another.
   evidenceVersion: string;
@@ -213,12 +231,16 @@ export interface LinkCoverage {
   evidenceVersion: string;
   computedAt: string;
   totalComplaints: number;
-  steps: LinkStepCount[]; // always 5, in LinkStep order
+  steps: LinkStepCount[]; // always 6, in LinkStep order
   missingBuildLink: number; // panel_to_build_record missing or conflicting
   missingRevisionLink: number; // build_to_plm_revision missing or conflicting
+  conflictingRevision: number; // build_to_plm_revision conflicting (NetSuite and Arena disagree)
+  // Revision verified to an Arena release, but no SolidWorks PDM drawing is linked to it.
+  // Counted separately: these complaints still count as verified.
+  missingDrawingLink: number;
   inferredRevisionLink: number; // revision inferred, not linked through a build
   missingBuildOrRevision: number; // either of the two above (missing or conflicting)
-  examples: { missingBuild: string[]; missingRevision: string[] }; // up to 5 complaint ids each
+  examples: { missingBuild: string[]; missingRevision: string[]; missingDrawing: string[] }; // up to 5 complaint ids each
 }
 
 export interface ComplaintSummary {
@@ -246,7 +268,13 @@ export type LinkStep =
   | 'home_to_installed_panel'
   | 'panel_to_build_record'
   | 'build_to_plm_revision'
+  | 'release_to_drawing'
   | 'field_changes_after_install';
+
+// A source record in an evidence chain, with one sentence on what it proves (and what it doesn't).
+export interface ProvenRecord extends SourceRecord {
+  proves: string;
+}
 
 export interface EvidenceLink {
   step: LinkStep;
@@ -254,14 +282,27 @@ export interface EvidenceLink {
   status: 'linked' | 'inferred' | 'missing' | 'conflicting' | 'changed' | 'none_found';
   method: string;
   note: string;
-  records: SourceRecord[];
+  // Who should check a missing or conflicting link (a role, not a person). null when nothing to check.
+  owner: string | null;
+  records: ProvenRecord[];
 }
+
+// The design trace in one line: complaint -> Procore install -> NetSuite build -> Arena release
+// (parts list, change order) -> SolidWorks PDM drawing. Computed by the server.
+//  verified:        every link agrees, including the drawing.
+//  drawing_missing: the revision is verified from NetSuite to Arena; only the drawing link is
+//                   missing. Tracked as its own gap; the complaint still counts as verified.
+//  conflict:        two sources disagree on the revision, so it can't be verified.
+//  incomplete:      an earlier link is missing or inferred, so the trace stops before Arena.
+//  modified:        verified to a revision, but a field change after install altered the panel.
+export type TraceStatus = 'verified' | 'drawing_missing' | 'conflict' | 'incomplete' | 'modified';
 
 export interface EvidenceChain {
   complaint: ComplaintSummary & { customer: '[restricted]' };
   grade: Grade;
   gradeReason: string;
-  links: EvidenceLink[]; // always 5, in LinkStep order above
+  trace: { status: TraceStatus; summary: string; owner: string | null };
+  links: EvidenceLink[]; // always 6, in LinkStep order above
 }
 
 export interface ChangeRequestPayload {

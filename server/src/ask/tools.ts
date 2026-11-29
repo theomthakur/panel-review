@@ -73,7 +73,7 @@ export const TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'get_complaint_evidence',
     description:
-      'Returns the five-link evidence chain for one complaint: complaint to home, home to installed panel serial, panel to factory build record and BOM revision, build revision to PLM revision, and field changes after install. Each link says whether it is linked, inferred, missing, changed or conflicting, with source record references. Customer fields are restricted. Record keys: complaint:<complaintId>.',
+      'Returns the six-link design trace for one complaint: complaint to home, home to installed panel serial (Procore), panel to factory build record and BOM revision (NetSuite), build revision to the released design with its parts list and change order (Arena PLM), released design to the linked drawing file version (SolidWorks PDM), and field changes after install. Each link says whether it is linked, inferred, missing, changed or conflicting, what its records prove, and who should check a broken link. Fields trace (overall result) and whoChecks summarise it. A missing drawing link alone does not make the revision unverified. Customer fields are restricted. Record keys: complaint:<complaintId>.',
     strict: true,
     input_schema: {
       type: 'object',
@@ -505,17 +505,22 @@ export function runTool(name: string, rawInput: unknown, ctx: ToolContext): Tool
       if (!chain) return error(`No complaint ${id} in this investigation.`);
       const linkFields: Record<string, string> = {};
       for (const l of chain.links) {
-        const rec = l.records[0];
-        linkFields[l.step] = `${l.status}: ${l.method}${rec ? ` (${rec.sourceSystem} ${rec.sourceId} ${rec.version}, fetched ${rec.fetchedAt})` : ''}`;
+        const recs = l.records.map((r) => `${r.sourceSystem} ${r.sourceId} ${r.version}: ${r.proves}`).join(' | ');
+        linkFields[l.step] = `${l.status}: ${l.note}${recs ? ` Records: ${recs}` : ''}`;
       }
-      const x = complaintFields(ctx, id, { gradeReason: chain.gradeReason, ...linkFields });
+      const x = complaintFields(ctx, id, {
+        gradeReason: chain.gradeReason,
+        trace: `${chain.trace.status}: ${chain.trace.summary}`,
+        ...(chain.trace.owner ? { whoChecks: chain.trace.owner } : {}),
+        ...linkFields,
+      });
       const gaps = chain.links
         .filter((l) => l.status === 'missing' || l.status === 'conflicting' || l.status === 'inferred' || l.status === 'changed')
-        .map((l) => `${id}: ${l.label} is ${l.status} (${l.method}).`);
+        .map((l) => `${id}: ${l.label} is ${l.status}${l.step === 'release_to_drawing' && chain.grade === 'verified' ? ' (the revision itself is still verified)' : ''}.${l.owner ? ` Who checks: ${l.owner}` : ''}`);
       return {
         ok: true,
         content: JSON.stringify({ recordKey: x.citable.key, citeFields: x.fields, note: `Each evidence link is a field named after its step. ${CITE_NOTE}` }),
-        summary: `${id}: grade ${chain.grade}; links ${chain.links.map((l) => l.status).join(' / ')}.`,
+        summary: `${id}: trace ${chain.trace.status}; links ${chain.links.map((l) => l.status).join(' / ')}.`,
         citable: [x.citable],
         gaps,
       };

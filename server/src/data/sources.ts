@@ -6,7 +6,8 @@ export const SOURCE_FIXTURES: { sourceSystem: SourceSystem; label: string; lastS
   { sourceSystem: 'complaints', label: 'Complaints system', lastSyncedAt: '2026-11-27T14:40:00Z', freshnessTargetMinutes: 60 },
   { sourceSystem: 'procore', label: 'Procore', lastSyncedAt: '2026-11-27T14:45:00Z', freshnessTargetMinutes: 60 },
   { sourceSystem: 'netsuite', label: 'NetSuite', lastSyncedAt: '2026-11-27T14:30:00Z', freshnessTargetMinutes: 60 },
-  { sourceSystem: 'plm', label: 'PLM', lastSyncedAt: '2026-11-27T14:20:00Z', freshnessTargetMinutes: 60 },
+  { sourceSystem: 'plm', label: 'Arena PLM', lastSyncedAt: '2026-11-27T14:20:00Z', freshnessTargetMinutes: 60 },
+  { sourceSystem: 'pdm', label: 'SolidWorks PDM', lastSyncedAt: '2026-11-27T14:25:00Z', freshnessTargetMinutes: 60 },
   { sourceSystem: 'sheets', label: 'Field-issue Sheet', lastSyncedAt: '2026-11-27T12:10:00Z', freshnessTargetMinutes: 60 },
 ];
 

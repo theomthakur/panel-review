@@ -1,4 +1,4 @@
-import type { CheckId, Grade, RateCell, SessionMode } from './api/types';
+import type { CheckId, Grade, RateCell, SessionMode, SourceSystem } from './api/types';
 
 export const pct = (x: number | null | undefined, digits = 0): string =>
   x === null || x === undefined ? '—' : `${(x * 100).toFixed(digits)}%`;
@@ -25,10 +25,19 @@ export const GRADES: Grade[] = ['verified', 'inferred', 'modified', 'unknown', '
 
 export const GRADE_HELP: Record<Grade, string> = {
   verified: 'Installed revision verified end to end, no field change',
-  inferred: 'Revision inferred from PLM effectivity at build date',
+  inferred: 'Revision inferred from the Arena release effective at the build date',
   modified: 'Panel changed in the field after installation',
   unknown: 'No panel serial recorded; revision unknown',
-  conflicting: 'Source records disagree',
+  conflicting: 'NetSuite and Arena disagree on the revision',
+};
+
+export const SYSTEM_LABEL: Record<SourceSystem, string> = {
+  complaints: 'Complaints system',
+  procore: 'Procore',
+  netsuite: 'NetSuite',
+  plm: 'Arena PLM',
+  pdm: 'SolidWorks PDM',
+  sheets: 'Google Sheets (field issues)',
 };
 
 export const CHECK_ORDER: CheckId[] = ['coverage', 'concentration', 'overlap', 'missing_like_verified', 'gap_within_groups'];

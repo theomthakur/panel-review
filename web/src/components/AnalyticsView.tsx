@@ -28,8 +28,10 @@ export default function AnalyticsView({ scenarioId, scenarios, onSelectScenario,
   return (
     <div className="stack analytics" data-testid="analytics" data-scenario={scenarioId}>
       <p className="synthetic-note" data-testid="analytics-synthetic-note">
-        <strong>Synthetic demo data.</strong> Every count on this page comes from the demo fixtures, not from Veev systems. The pilot section shows what we would measure; its estimates are assumptions, not results.
+        <strong>Synthetic demo data.</strong> Pilot targets and ROI estimates come from the submission. This demo uses synthetic records.
       </p>
+
+      <PilotKpis inv={inv} askLatencies={askLatencies} />
 
       <section className="card" aria-labelledby="eq-title" data-testid="evidence-quality">
         <div className="card-head"><h2 id="eq-title">Evidence quality</h2><span className="muted small">Can each complaint be traced to the revision installed in that home?</span></div>
@@ -48,7 +50,7 @@ export default function AnalyticsView({ scenarioId, scenarios, onSelectScenario,
         )}
       </section>
 
-      <PilotSection inv={inv} askLatencies={askLatencies} />
+      <RoiEstimate />
 
       {evidenceId && <EvidenceDrawer scenarioId={scenarioId} complaintId={evidenceId} onClose={() => setEvidenceId(null)} />}
     </div>
@@ -89,6 +91,12 @@ function EvidenceQuality({ inv, lc, onOpenComplaint }: { inv: Investigation; lc:
           <span className="kpi-value mono">{lc.missingRevisionLink}</span>
           <span className="small">of <span className="mono">{n}</span> complaints have no revision at all; <span className="mono">{lc.inferredRevisionLink}</span> more are inferred from build dates, not linked</span>
           <ExampleIds ids={lc.examples.missingRevision} onOpen={onOpenComplaint} testId="missing-revision-example" />
+        </div>
+        <div className="kpi-tile" data-testid="kpi-missing-drawing">
+          <span className="k">Drawing link missing</span>
+          <span className="kpi-value mono">{lc.missingDrawingLink}</span>
+          <span className="small">complaints verified to an Arena release that has no SolidWorks drawing linked. They still count as verified.{lc.conflictingRevision > 0 && <> <span className="mono">{lc.conflictingRevision}</span> more have a NetSuite revision that conflicts with Arena.</>}</span>
+          <ExampleIds ids={lc.examples.missingDrawing} onOpen={onOpenComplaint} testId="missing-drawing-example" />
         </div>
       </div>
 
@@ -357,7 +365,75 @@ function NumberField({ id, label, value, onChange, min = 0, step = 1, prefix, su
 
 const money = (v: number) => `${v < 0 ? '−' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 
-function PilotSection({ inv, askLatencies }: { inv: Investigation | null; askLatencies: number[] }) {
+function PilotKpis({ inv, askLatencies }: { inv: Investigation | null; askLatencies: number[] }) {
+  const sorted = [...askLatencies].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  const median = !sorted.length ? null : sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+
+  return (
+    <section className="card" aria-labelledby="pilot-title" data-testid="pilot">
+      <div className="card-head"><h2 id="pilot-title">Pilot KPIs</h2><span className="muted small">Veev submission §1.5 · Baselines in weeks 1–2, targets at day 90</span></div>
+      <div className="table-scroll">
+        <table className="table kpi-table" data-testid="kpi-table">
+          <thead><tr><th scope="col">KPI</th><th scope="col">Baseline (weeks 1–2)</th><th scope="col">Target (day 90)</th><th scope="col">How we measure it</th><th scope="col">Demo preview</th></tr></thead>
+          <tbody>
+            <tr data-testid="kpi-row-time">
+              <th scope="row">Time to answer a complaint question</th>
+              <td>Time PMs answering 10 sampled questions by hand across the systems. Assumed to take days.</td>
+              <td>Under 1 hour (median), with every claim cited</td>
+              <td>Audit-log timestamps from question to PM acceptance, plus a citation spot-check</td>
+              <td>{median !== null ? <>Model response only: <span className="mono">{(median / 1000).toFixed(1)} s</span> median across {sorted.length} live replies this session.</> : 'PM acceptance time is measured in the pilot. Ask AI can show model response time here.'}</td>
+            </tr>
+            <tr data-testid="kpi-row-coverage">
+              <th scope="row">Verified revision coverage</th>
+              <td>Share of leak complaints traced to the installed revision at the first data load</td>
+              <td>At least 80% (proposed). Below 50%, improve coverage and withhold a revision recommendation.</td>
+              <td>Daily from the serving views. Track panel-serial capture per crew.</td>
+              <td>{inv ? <><span className="mono">{pct(inv.coverage.verifiedShare)}</span> ({inv.coverage.byGrade.verified} of {inv.coverage.totalComplaints} synthetic complaints)</> : 'Waiting for scenario data'}</td>
+            </tr>
+            <tr data-testid="kpi-row-reconciliation">
+              <th scope="row">Sheet reconciliation time</th>
+              <td>Two-week time log for the field-issue Sheet. Assumed about 12 hours per week.</td>
+              <td>Reduce by 50%, then retire the Sheet with owner sign-off</td>
+              <td>Weekly time log and count of rows the daily reconciliation cannot match automatically</td>
+              <td>Not measured in this demo</td>
+            </tr>
+            <tr data-testid="kpi-row-adoption">
+              <th scope="row">Adoption</th>
+              <td>0</td>
+              <td>Pilot PM and field lead use the platform for at least 80% of new leak investigations</td>
+              <td>Review usage and audit logs weekly</td>
+              <td>Measured in the live pilot</td>
+            </tr>
+            <tr data-testid="kpi-row-quality">
+              <th scope="row">Answer quality</th>
+              <td>First two weeks of sampled answers</td>
+              <td>At least 9 in 10 sampled claims supported by their cited record</td>
+              <td>Check a weekly sample of reports against source records</td>
+              <td>Open View evidence in Ask AI to inspect citations. Pilot claim review is measured separately.</td>
+            </tr>
+            <tr data-testid="kpi-row-value">
+              <th scope="row">Net capacity value</th>
+              <td>$0 from the platform</td>
+              <td>Estimated +$1,050 per month at assumed pilot volume</td>
+              <td>Compare time for paired tasks, multiply time saved by the loaded hourly rate, then subtract actual operating spend</td>
+              <td><a href="#roi-title">Try the ROI calculator</a></td>
+            </tr>
+            <tr data-testid="kpi-row-safety">
+              <th scope="row">Safety</th>
+              <td>0 platform events before launch</td>
+              <td>Zero agent writes, zero unmasked personal data shown, and zero cost data shown to people without access</td>
+              <td>Review audit entries, policy denials, and personal-data scan results</td>
+              <td>Activity shows demo audit entries. Incident rates are measured in the pilot.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function RoiEstimate() {
   const [perMonth, setPerMonth] = useState(20);
   const [minutes, setMinutes] = useState(90);
   const [hourly, setHourly] = useState(85);
@@ -367,42 +443,9 @@ function PilotSection({ inv, askLatencies }: { inv: Investigation | null; askLat
   const gross = hours * hourly;
   const net = gross - opCost;
   const breakEven = valid && minutes > 0 && hourly > 0 ? Math.ceil(opCost / ((minutes / 60) * hourly)) : null;
-  const sorted = [...askLatencies].sort((a, b) => a - b);
-  const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
-
   return (
-    <section className="card" aria-labelledby="pilot-title" data-testid="pilot">
-      <div className="card-head"><h2 id="pilot-title">What a pilot would measure</h2><span className="muted small">From the plan's KPIs (§9). Baselines are taken in weeks 1–2, before the tool is used.</span></div>
-      <div className="table-scroll">
-        <table className="table kpi-table" data-testid="kpi-table">
-          <thead><tr><th scope="col">KPI</th><th scope="col">Baseline (weeks 1–2)</th><th scope="col">Pilot target</th><th scope="col">How we measure it</th><th scope="col">In this demo <span className="tag-synthetic">synthetic</span></th></tr></thead>
-          <tbody>
-            <tr data-testid="kpi-row-time">
-              <th scope="row">Time to answer a complaint question</th>
-              <td>Time PMs today on 10 sampled questions answered by hand across Procore, NetSuite and the Sheet. Assumed: days.</td>
-              <td>Under 1 hour, with every claim cited</td>
-              <td>Timed pilot tasks: question asked → answer accepted by the PM, from the audit log, plus a check that the citations hold</td>
-              <td>{median !== null ? <>Median live Ask AI answer <span className="mono">{(median / 1000).toFixed(1)} s</span> ({sorted.length} this session). Model time only, not time to an accepted answer.</> : 'Ask a live question on Ask AI to see model answer time. Model time only.'}</td>
-            </tr>
-            <tr data-testid="kpi-row-coverage">
-              <th scope="row">Verified revision coverage</th>
-              <td>Share of leak complaints traced to an installed revision at the first data load</td>
-              <td>At least 50% to compare revisions at all; an agreed improvement by day 90 (e.g. 80%) as serial capture improves</td>
-              <td>Verified ÷ deduplicated complaints, from the serving layer daily; serial capture rate per crew</td>
-              <td>{inv ? <><span className="mono">{pct(inv.coverage.verifiedShare)}</span> ({inv.coverage.byGrade.verified} of {inv.coverage.totalComplaints})</> : '…'}</td>
-            </tr>
-            <tr data-testid="kpi-row-reconciliation">
-              <th scope="row">Spreadsheet reconciliation time</th>
-              <td>Hours per week spent matching the field-issue Sheet to Procore, from a 2-week time log</td>
-              <td>Half of the baseline, then retire the Sheet after its owner signs off</td>
-              <td>Weekly time log, plus the count of rows the daily reconciliation can't match automatically</td>
-              <td>Not measured: the demo has no time data. The Sheet source is flagged when it is behind its sync target.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h3 className="sub" id="roi-title">ROI estimate</h3>
+    <section className="card" aria-labelledby="roi-title">
+      <div className="card-head"><h2 id="roi-title">ROI estimate</h2></div>
       <p className="assumption-note" data-testid="roi-assumptions">
         <strong>Assumptions, not measurements.</strong> These inputs are placeholders to change. None are Veev figures; replace them with the weeks 1–2 baseline.
       </p>

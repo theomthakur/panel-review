@@ -1,3 +1,4 @@
+import LoadingState from "./components/LoadingState";
 import { useEffect, useState } from 'react';
 import { errorMessage, getApi } from './api/client';
 import type { AskCitationTarget, ScenarioId, SessionMode } from './api/types';
@@ -16,7 +17,7 @@ type Tab = 'investigation' | 'ask' | 'analytics' | 'complaints' | 'sources' | 'a
 
 const TABS: { id: Tab; label: string; intro: string }[] = [
   { id: 'investigation', label: 'Investigation', intro: 'What we found, why it matters, and what to do next.' },
-  { id: 'ask', label: 'Ask AI', intro: 'Ask about this scenario in plain English. Read-only: nothing is changed from here.' },
+  { id: 'ask', label: 'Ask AI', intro: 'Ask a question about the selected investigation.' },
   { id: 'analytics', label: 'Analytics', intro: 'Evidence quality, why the same rates lead to different decisions, and what a pilot would measure.' },
   { id: 'complaints', label: 'Complaints', intro: 'Trace each complaint back to its installed panel and revision.' },
   { id: 'sources', label: 'Sources', intro: 'Where the data comes from, when it was last synced, and what failed.' },
@@ -107,7 +108,7 @@ export default function App() {
           <div className="page-heading">
             <div><h1>{TABS.find((t) => t.id === tab)?.label}</h1><p>{TABS.find((t) => t.id === tab)?.intro}</p></div>
           </div>
-          {!scenarioId && scenarios.loading && <p className="muted">Loading scenarios…</p>}
+          {!scenarioId && scenarios.loading && <LoadingState label="Loading scenarios…" />}
           {scenarioId && tab === 'investigation' && (
             <InvestigationView
               key={`${scenarioId}-${resetKey}-${dataKey}`}

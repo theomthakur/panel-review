@@ -10,10 +10,9 @@ interface Props {
   actor: Actor | null;
 }
 
-// One plain sentence per demo scenario; the server's longer description stays as a tooltip.
 const SCENARIO_HELP: Record<string, string> = {
-  'balanced-crews': 'Verified homes are spread across three crews, so rev C can be compared fairly.',
-  'one-crew-dominates': 'Most verified rev C homes came from one crew, so the comparison mostly measures that crew.',
+  'balanced-crews': 'Verified homes are spread across three crews, making the revision comparison clearer.',
+  'one-crew-dominates': 'One crew installed most verified rev C homes, making it hard to separate design from installation.',
 };
 
 export default function Header({ scenarios, scenariosError, selected, onSelect, actor }: Props) {
@@ -27,29 +26,35 @@ export default function Header({ scenarios, scenariosError, selected, onSelect, 
           <span className="lock" aria-hidden>●</span> {MODE_LABEL[actor?.mode ?? 'read_only_investigation']}
         </span>
       </div>
-      <div className="header-row scenario-row">
-        <fieldset className="scenario-picker" data-testid="scenario-switcher">
-          <legend>Demo scenario</legend>
-          <div className="scenario-options" role="radiogroup" aria-label="Demo scenario">
-            {scenarios.map((s) => (
+      {scenarios.length > 0 && (
+        <div className="header-row scenario-row" data-testid="scenario-switcher">
+          <span className="scenario-label" id="demo-scenario-label">Demo scenario</span>
+          <div className="scenario-options" role="radiogroup" aria-labelledby="demo-scenario-label" aria-describedby={selected ? "demo-scenario-help" : undefined}>
+            {scenarios.map((s, index) => (
               <button
                 key={s.id}
                 type="button"
                 role="radio"
                 aria-checked={s.id === selected}
-                className={s.id === selected ? 'scenario-option active' : 'scenario-option'}
+                tabIndex={s.id === selected || (!selected && index === 0) ? 0 : -1}
+                className="scenario-option"
                 data-testid={`scenario-option-${s.id}`}
                 onClick={() => onSelect(s.id)}
-                title={s.description}
-              >
-                <span className="so-name"><span className="so-radio" aria-hidden="true" />{s.name}</span>
-                <span className="so-help">{SCENARIO_HELP[s.id] ?? s.description}</span>
-              </button>
+                onKeyDown={(event) => {
+                  const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+                  if (step === undefined) return;
+                  event.preventDefault();
+                  const next = (index + step + scenarios.length) % scenarios.length;
+                  onSelect(scenarios[next].id);
+                  event.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus();
+                }}
+              >{s.name}</button>
             ))}
           </div>
-        </fieldset>
-        {scenariosError && <span className="error-text">Could not load scenarios: {scenariosError}</span>}
-      </div>
+          {selected && <p className="so-help" id="demo-scenario-help">{SCENARIO_HELP[selected]}</p>}
+        </div>
+      )}
+      {scenariosError && <p className="header-row error-text" role="alert">Could not load scenarios: {scenariosError}</p>}
     </header>
   );
 }

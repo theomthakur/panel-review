@@ -54,6 +54,7 @@ describe('basics', () => {
       ['procore', '2026-11-27T14:45:00Z', false],
       ['netsuite', '2026-11-27T14:30:00Z', false],
       ['plm', '2026-11-27T14:20:00Z', false],
+      ['pdm', '2026-11-27T14:25:00Z', false],
       ['sheets', '2026-11-27T12:10:00Z', true],
     ]);
     const def = await investigation('balanced-crews');
@@ -140,7 +141,7 @@ describe.each(['balanced-crews', 'one-crew-dominates'] as ScenarioId[])('shared 
     expect(forged).toEqual({ status: 'failed', checked: 2, unresolved: ['c1', 'c9'] });
   });
 
-  it('evidence chain for CMP-48213 is verified with 5 linked steps', async () => {
+  it('evidence chain for CMP-48213 is verified with 6 linked steps, Procore to the SolidWorks drawing', async () => {
     const ev = (await request(app).get(`/api/scenarios/${id}/complaints/CMP-48213/evidence`).expect(200)).body as EvidenceChain;
     expect(ev.grade).toBe('verified');
     expect(ev.complaint.customer).toBe('[restricted]');
@@ -149,22 +150,24 @@ describe.each(['balanced-crews', 'one-crew-dominates'] as ScenarioId[])('shared 
       'home_to_installed_panel',
       'panel_to_build_record',
       'build_to_plm_revision',
+      'release_to_drawing',
       'field_changes_after_install',
     ]);
-    expect(ev.links.map((l) => l.status)).toEqual(['linked', 'linked', 'linked', 'linked', 'none_found']);
+    expect(ev.links.map((l) => l.status)).toEqual(['linked', 'linked', 'linked', 'linked', 'linked', 'none_found']);
+    expect(ev.trace.status).toBe('verified');
     const install = ev.links[1].records[0];
     expect(install.url).toBe(`https://procore.example.test/projects/${ev.complaint.homeId}/installs/P-7731`);
     expect(ev.links[2].records[0].url).toMatch(/^https:\/\/netsuite\.example\.test\/builds\/WO-\d{5}$/);
-    expect(ev.links[3].records.map((r) => r.url)).toContain('https://plm.example.test/items/WP-210/rev/C');
+    expect(ev.links[3].records.map((r) => r.url)).toContain('https://arena.example.test/items/WP-210/revisions/C');
     expect(ev.links[0].records[0].url).toBe('https://complaints.example.test/cases/CMP-48213');
   });
 
   it('inferred, modified and unknown chains follow the contract table', async () => {
     const page = (await request(app).get(`/api/scenarios/${id}/complaints?limit=200`).expect(200)).body as ComplaintPage;
     const expected = {
-      inferred: ['linked', 'missing', 'missing', 'inferred', 'none_found'],
-      modified: ['linked', 'linked', 'linked', 'linked', 'changed'],
-      unknown: ['linked', 'missing', 'missing', 'missing', 'none_found'],
+      inferred: ['linked', 'missing', 'missing', 'inferred', 'linked', 'none_found'],
+      modified: ['linked', 'linked', 'linked', 'linked', 'linked', 'changed'],
+      unknown: ['linked', 'missing', 'missing', 'missing', 'missing', 'none_found'],
     } as const;
     for (const g of ['inferred', 'modified', 'unknown'] as const) {
       const c = page.items.find((x) => x.grade === g)!;
@@ -172,7 +175,7 @@ describe.each(['balanced-crews', 'one-crew-dominates'] as ScenarioId[])('shared 
       expect(ev.grade).toBe(g);
       expect(ev.links.map((l) => l.status)).toEqual(expected[g]);
       if (g === 'unknown') expect(ev.links[0].method).toMatch(/address/i);
-      if (g === 'modified') expect(ev.links[4].records[0].sourceSystem).toBe('procore');
+      if (g === 'modified') expect(ev.links[5].records[0].sourceSystem).toBe('procore');
     }
   });
 });
@@ -363,9 +366,9 @@ describe('analytics: link coverage', () => {
   it('counts every complaint chain by step; missing build/revision links match the evidence drawer', async () => {
     const r = (await request(app).get('/api/scenarios/balanced-crews/analytics').expect(200)).body;
     expect(r.totalComplaints).toBe(140);
-    expect(r.steps.map((s: { step: string }) => s.step)).toEqual(['complaint_to_home', 'home_to_installed_panel', 'panel_to_build_record', 'build_to_plm_revision', 'field_changes_after_install']);
+    expect(r.steps.map((s: { step: string }) => s.step)).toEqual(['complaint_to_home', 'home_to_installed_panel', 'panel_to_build_record', 'build_to_plm_revision', 'release_to_drawing', 'field_changes_after_install']);
     for (const s of r.steps) expect(Object.values(s.counts as Record<string, number>).reduce((a, b) => a + b, 0)).toBe(140);
-    expect(r).toMatchObject({ missingBuildLink: 47, missingRevisionLink: 25, inferredRevisionLink: 22, missingBuildOrRevision: 47 });
+    expect(r).toMatchObject({ missingBuildLink: 47, missingRevisionLink: 25, inferredRevisionLink: 22, missingBuildOrRevision: 47, conflictingRevision: 0, missingDrawingLink: 0 });
     const ex = (await request(app).get(`/api/scenarios/balanced-crews/complaints/${r.examples.missingBuild[0]}/evidence`).expect(200)).body;
     expect(ex.links.find((l: { step: string }) => l.step === 'panel_to_build_record').status).toBe('missing');
     await request(app).get('/api/scenarios/nope/analytics').expect(404);

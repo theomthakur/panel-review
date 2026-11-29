@@ -136,7 +136,7 @@ test('sidebar still works when browser storage is unavailable', async ({ page })
   await expect(page.locator('h1')).toHaveText('Activity');
 });
 
-test('expanded sidebar: primary pages first, Reporting, a secondary section, then the demo user and appearance', async ({ page }) => {
+test('expanded sidebar: primary pages first, Reporting, a secondary section, then appearance and the demo user', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const order = await page.locator('.sidebar-nav .nav-item').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
@@ -149,10 +149,35 @@ test('expanded sidebar: primary pages first, Reporting, a secondary section, the
   const userBox = (await user.boundingBox())!;
   const themeBox = (await page.getByTestId('theme-switch').boundingBox())!;
   expect(userBox.y).toBeGreaterThan(500); // at the bottom of the sidebar
-  expect(themeBox.y).toBeGreaterThan(userBox.y);
+  expect(userBox.y).toBeGreaterThan(themeBox.y);
   await expect(page.getByTestId('theme-switch')).toBeVisible();
-  // the header carries the labeled Demo scenario picker, with one sentence per scenario
-  await expect(page.getByTestId('scenario-switcher')).toContainText('Demo scenario');
-  await expect(page.getByTestId('scenario-option-balanced-crews')).toContainText('compared fairly');
-  await expect(page.getByTestId('scenario-option-one-crew-dominates')).toContainText('mostly measures that crew');
+  const switcher = page.getByTestId('scenario-switcher');
+  await expect(switcher).toContainText('Demo scenario');
+  await expect(switcher).toContainText('spread across three crews');
+  const balanced = page.getByTestId('scenario-option-balanced-crews');
+  await balanced.focus();
+  await balanced.press('ArrowRight');
+  const concentrated = page.getByTestId('scenario-option-one-crew-dominates');
+  await expect(concentrated).toBeFocused();
+  await expect(concentrated).toHaveAttribute('aria-checked', 'true');
+  await expect(switcher).toContainText('hard to separate design from installation');
+});
+
+test('shows the Panel Review mark while initial data loads and respects reduced motion', async ({ page }) => {
+  let release: () => void = () => {};
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('**/api/scenarios', async (route) => {
+    await pending;
+    await route.continue();
+  });
+  await page.goto('/');
+  const status = page.getByRole('status').filter({ hasText: 'Loading scenarios' });
+  try {
+    await expect(status.locator('img')).toHaveAttribute('src', '/panel-review-mark.svg');
+    await expect(status.locator('img')).toHaveCSS('animation-name', 'none');
+  } finally {
+    release();
+  }
+  await expect(status).toHaveCount(0);
 });

@@ -14,7 +14,9 @@ export function linkCoverage(scenarioId: ScenarioId, evidenceVersion: string): L
   let missingRevisionLink = 0;
   let inferredRevisionLink = 0;
   let missingBuildOrRevision = 0;
-  const examples = { missingBuild: [] as string[], missingRevision: [] as string[] };
+  let conflictingRevision = 0;
+  let missingDrawingLink = 0;
+  const examples = { missingBuild: [] as string[], missingRevision: [] as string[], missingDrawing: [] as string[] };
   for (const c of core.complaints) {
     const chain = evidenceChain(core, c.id)!;
     for (const l of chain.links) {
@@ -27,6 +29,13 @@ export function linkCoverage(scenarioId: ScenarioId, evidenceVersion: string): L
     if (broken(rev)) { missingRevisionLink++; if (examples.missingRevision.length < 5) examples.missingRevision.push(c.id); }
     if (rev === 'inferred') inferredRevisionLink++;
     if (broken(build) || broken(rev)) missingBuildOrRevision++;
+    if (rev === 'conflicting') conflictingRevision++;
+    // Counted on its own: the revision is still verified to the Arena release.
+    const drawing = chain.links.find((l) => l.step === 'release_to_drawing')!.status;
+    if (rev === 'linked' && drawing === 'missing') {
+      missingDrawingLink++;
+      if (examples.missingDrawing.length < 5) examples.missingDrawing.push(c.id);
+    }
   }
   return {
     scenarioId,
@@ -38,6 +47,8 @@ export function linkCoverage(scenarioId: ScenarioId, evidenceVersion: string): L
     missingRevisionLink,
     inferredRevisionLink,
     missingBuildOrRevision,
+    conflictingRevision,
+    missingDrawingLink,
     examples,
   };
 }

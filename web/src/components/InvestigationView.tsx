@@ -1,3 +1,4 @@
+import LoadingState from "./LoadingState";
 import { useEffect, useRef, useState } from 'react';
 import type { Investigation, ScenarioId, SessionMode } from '../api/types';
 import type { AsyncState } from '../useAsync';
@@ -6,8 +7,15 @@ import { CheckList, ComplaintMix, CoveragePanel, CrewTable, FreshnessStrip, Outc
 import NarrativePanel from './NarrativePanel';
 import NextStepPanel from './NextStepPanel';
 import Modal from './Modal';
+import TraceChain, { TraceResult } from './TraceChain';
+import { getApi } from '../api/client';
+import { useAsync } from '../useAsync';
+import type { EvidenceChain, LinkStep } from '../api/types';
 
-export type EvidenceSection = 'coverage' | 'checks' | 'crews';
+// Procore install -> NetSuite build -> Arena release -> SolidWorks drawing.
+const DESIGN_STEPS: LinkStep[] = ['home_to_installed_panel', 'panel_to_build_record', 'build_to_plm_revision', 'release_to_drawing'];
+
+export type EvidenceSection = 'coverage' | 'trace' | 'checks' | 'crews';
 
 interface Props {
   scenarioId: ScenarioId;
@@ -22,6 +30,7 @@ interface Props {
 
 const SECTIONS: { id: EvidenceSection; label: string }[] = [
   { id: 'coverage', label: 'Complaints we could verify' },
+  { id: 'trace', label: 'Follow one complaint' },
   { id: 'checks', label: 'Decision checks' },
   { id: 'crews', label: 'Crew breakdown' },
 ];
@@ -31,6 +40,12 @@ export default function InvestigationView({ scenarioId, state, onSessionChange, 
   const [highlight, setHighlight] = useState<string | null>(focus?.highlight ?? null); // data-testid of the cited row
   const evidenceButton = useRef<HTMLButtonElement>(null);
   const inv = state.data;
+  const traceId = inv?.scenarioId === scenarioId ? inv.traceComplaintId : null;
+  // Loaded when the evidence panel opens, from the same snapshot as the investigation.
+  const trace = useAsync<EvidenceChain | null>(
+    () => (traceId && evidenceOpen ? getApi().then((a) => a.getEvidence(scenarioId, traceId)) : Promise.resolve(null)),
+    [traceId, evidenceOpen !== null, inv?.evidenceVersion],
+  );
 
   useEffect(() => {
     if (!focus) return;
@@ -64,7 +79,7 @@ export default function InvestigationView({ scenarioId, state, onSessionChange, 
       </div>
     );
   }
-  if (!inv || inv.scenarioId !== scenarioId) return <p className="muted">Loading investigation…</p>;
+  if (!inv || inv.scenarioId !== scenarioId) return <LoadingState label="Loading investigation…" />;
 
   const d = inv.decision;
   const h = inv.headline;
@@ -129,7 +144,7 @@ export default function InvestigationView({ scenarioId, state, onSessionChange, 
         <button ref={evidenceButton} className="btn btn-evidence" data-testid="view-evidence" onClick={() => setEvidenceOpen('coverage')} aria-haspopup="dialog">
           View evidence
         </button>
-        <span className="muted small">Decision checks, crew breakdown, and how many complaints we could verify.</span>
+        <span className="muted small">How many complaints we could verify, one complaint traced back to its drawing, the decision checks, and the crew breakdown.</span>
       </div>
 
       {evidenceOpen && (
@@ -159,6 +174,22 @@ export default function InvestigationView({ scenarioId, state, onSessionChange, 
               <CoveragePanel coverage={inv.coverage} />
               <h4 className="sub">Data sources</h4>
               <FreshnessStrip sources={inv.sources} />
+            </section>
+
+            <section id="ev-trace" aria-labelledby="ev-trace-h" data-testid="design-trace">
+              <h3 id="ev-trace-h">Follow one complaint back to the drawing</h3>
+              <p className="muted small">
+                Complaint <span className="mono">{inv.traceComplaintId}</span>: Procore says which panel was installed, NetSuite which revision the factory built,
+                Arena PLM which design was released (parts list and change order), and SolidWorks PDM which drawing file version belongs to that release. Sample records only.
+              </p>
+              {trace.error && <p className="error-text" role="alert">{trace.error}</p>}
+              {!trace.data && !trace.error && <p className="muted small">Loading the trace…</p>}
+              {trace.data && (
+                <>
+                  <TraceResult chain={trace.data} />
+                  <TraceChain chain={trace.data} steps={DESIGN_STEPS} testId="design-trace-chain" />
+                </>
+              )}
             </section>
 
             <section id="ev-checks" aria-labelledby="ev-checks-h" data-testid="checks">

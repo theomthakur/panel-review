@@ -16,7 +16,7 @@ import type {
 import { FIXED_NOW, QUESTION, THRESHOLDS } from '../config';
 import { getCore } from '../data';
 import type { CoreDataset } from '../data/core';
-import { CREWS } from '../data/raw';
+import { CREWS, TRACED_COMPLAINT_ID } from '../data/raw';
 import { freshnessFor } from '../sources/ingest';
 import { decide, runChecks } from './checks';
 import { buildNarrative } from '../narrative';
@@ -124,6 +124,7 @@ export function buildInvestigation(scenarioId: ScenarioId, actor: Actor): Invest
     decision: s.decision,
     narrative: buildNarrative(core, s),
     thresholds: { ...THRESHOLDS },
+    traceComplaintId: TRACED_COMPLAINT_ID,
     evidenceVersion: evidenceVersionOf(scenarioId, s),
   };
 }

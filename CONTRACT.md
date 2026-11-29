@@ -86,20 +86,24 @@ Each scenario has 140 complaints (already deduplicated): 84 verified, 22 inferre
 - *Modified:* the as-built revision, plus a field change.
 - *Unknown:* `null`.
 
-### Evidence chain per grade (5 links, in `LinkStep` order)
+### Evidence chain per grade (6 links, in `LinkStep` order)
 
-| Grade | complaint_to_home | home_to_installed_panel | panel_to_build_record | build_to_plm_revision | field_changes_after_install |
-|---|---|---|---|---|---|
-| verified | linked (contract ID) | linked (Procore install record, serial, crew, region, date) | linked (NetSuite build record, BOM rev consumed) | linked (xref mapping) | none_found (Procore + Sheets checked) |
-| inferred | linked | missing (no serial recorded) | missing | inferred (PLM effectivity at build date: intent, not proof) | none_found |
-| modified | linked | linked | linked | linked | changed (Procore change event, e.g. membrane replaced) |
-| unknown | linked (address match) | missing | missing | missing | none_found |
+| Grade | complaint_to_home | home_to_installed_panel | panel_to_build_record | build_to_plm_revision | release_to_drawing | field_changes_after_install |
+|---|---|---|---|---|---|---|
+| verified | linked (contract ID) | linked (Procore install record, serial, crew, region, date) | linked (NetSuite build record, BOM rev consumed) | linked (xref mapping, build date inside the Arena release window) | linked (SolidWorks PDM drawing version linked to the Arena release) | none_found (Procore + Sheets checked) |
+| inferred | linked | missing (no serial recorded) | missing | inferred (Arena effectivity at build date: intent, not proof) | linked (drawing for the inferred revision) | none_found |
+| modified | linked | linked | linked | linked | linked | changed (Procore change event, e.g. membrane replaced) |
+| unknown | linked (address match) | missing | missing | missing | missing | none_found |
+| conflicting | linked | linked | linked | conflicting (build date outside the claimed revision's Arena release window) | missing (no single revision) | none_found |
+
+A missing `release_to_drawing` link on its own never changes the grade. It's reported as a separate gap (`trace.status = drawing_missing`, `LinkCoverage.missingDrawingLink`). Each link carries `owner`, the role that should check a missing or conflicting link. Each record carries `proves`, one sentence on what it proves.
 
 **Synthetic URLs:**
 - `https://complaints.example.test/cases/<id>`
 - `https://procore.example.test/projects/<homeId>/installs/<serial>`
 - `https://netsuite.example.test/builds/<buildId>`
-- `https://plm.example.test/items/WP-210/rev/<B|C>`
+- `https://arena.example.test/items/WP-210/revisions/<B|C>` (plus `/bom`), `https://arena.example.test/changes/<ECO-…>`
+- `https://pdm.example.test/vault/WP-210/WP-210.SLDDRW?version=<n>`, `https://pdm.example.test/links/<LINK-…>`
 - `https://sheets.example.test/field-issues#<row>`
 
 Serials look like `P-7731`, homes like `H-0001`, build records like `WO-10001`.
@@ -111,7 +115,8 @@ Serials look like `P-7731`, homes like `H-0001`, build records like `WO-10001`.
 | complaints | Complaints system | 14:40Z | 60 | no |
 | procore | Procore | 14:45Z | 60 | no |
 | netsuite | NetSuite | 14:30Z | 60 | no |
-| plm | PLM | 14:20Z | 60 | no |
+| plm | Arena PLM | 14:20Z | 60 | no |
+| pdm | SolidWorks PDM | 14:25Z | 60 | no |
 | sheets | Field-issue Sheet | 12:10Z | 60 | **yes** |
 
 ## Checks (computed by the server, never by the model)

@@ -49,7 +49,7 @@
 .panel-shell .nav-item.active { box-shadow: inset 3px 0 0 var(--accent); }
 .panel-shell .nav-arrow { display: inline; }
 .panel-shell .sidebar-note { display: block; margin: auto 8px 20px; }
-.panel-shell .shell-sidebar-bottom { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.panel-shell .shell-sidebar-bottom { margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
 .panel-shell .profile { display: flex; padding: 16px 6px 0; min-width: 0; }
 .panel-shell .shell-profile-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panel-shell .avatar { flex-shrink: 0; }

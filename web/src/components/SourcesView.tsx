@@ -1,16 +1,11 @@
 import { useEffect, useState } from 'react';
 import { errorMessage, getApi } from '../api/client';
-import type { EvidenceChain, ScenarioId, SourceSystem, SourcesOverview } from '../api/types';
+import type { DemoCase, EvidenceChain, ScenarioId, SourceSystem, SourcesOverview } from '../api/types';
+import { SYSTEM_LABEL } from '../format';
 import { useAsync } from '../useAsync';
 import EvidenceDrawer from './EvidenceDrawer';
+import { TraceResult } from './TraceChain';
 
-const SYSTEM_LABEL: Record<SourceSystem, string> = {
-  complaints: 'Complaints system',
-  procore: 'Procore',
-  netsuite: 'NetSuite',
-  plm: 'PLM',
-  sheets: 'Google Sheets (field issues)',
-};
 
 function ago(iso: string | null | undefined, now: number): string {
   if (!iso) return 'never';
@@ -41,7 +36,7 @@ export default function SourcesView({ scenarioId, onSynced, mode, onOpenDemo, on
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [now, setNow] = useState(Date.now());
   const [outageSystem, setOutageSystem] = useState<SourceSystem>('procore');
-  const [openChain, setOpenChain] = useState(false);
+  const [openChain, setOpenChain] = useState<{ scenarioId: ScenarioId; complaintId: string } | null>(null);
 
   const load = async () => {
     try {
@@ -96,6 +91,35 @@ export default function SourcesView({ scenarioId, onSynced, mode, onOpenDemo, on
   const failing = data?.sources.filter((s) => s.sync && !s.sync.ok) ?? [];
   const chainBuild = chain.data?.links.find((l) => l.step === 'panel_to_build_record');
 
+  // The design-trace cases follow the traced complaint in the scenario you have selected.
+  const cases = data?.demo?.cases ?? [];
+  const traceId = cases[0]?.complaintId ?? null;
+  const trace = useAsync<EvidenceChain | null>(
+    () => (traceId ? getApi().then((a) => a.getEvidence(scenarioId, traceId)) : Promise.resolve(null)),
+    [traceId, scenarioId, data?.lastRun?.finishedAt],
+  );
+  const caseCard = (c: DemoCase) => (
+    <div className="demo-card" data-testid={`demo-case-${c.id}`} key={c.id}>
+      <h3>{c.title}</h3>
+      <p className="small">{c.description}</p>
+      <div className="chain-state">
+        <span>At the source:</span>
+        <span className={`src-status ${c.active ? 'failed' : 'ok'}`} data-testid={`demo-case-${c.id}-at-source`}>
+          {c.active ? `Changed in ${SYSTEM_LABEL[c.system]}` : 'As released'}
+        </span>
+      </div>
+      <div className="row">
+        <button className="btn" data-testid={`demo-case-${c.id}-toggle`} disabled={busy !== null}
+          onClick={() => void act(c.id, async () => (await getApi()).demoCase(scenarioId, c.id, !c.active))}>
+          {c.active ? 'Undo at the source' : c.id === 'revision-conflict' ? 'Change the NetSuite record' : 'Remove the PDM link'}
+        </button>
+        <button className="btn btn-ghost" data-testid={`demo-case-${c.id}-open`} onClick={() => setOpenChain({ scenarioId, complaintId: c.complaintId })}>
+          Open evidence chain
+        </button>
+      </div>
+    </div>
+  );
+
   const demoControls = data?.demo && demo ? (
         <section className="card" data-testid="sources-demo">
           <div className="card-head">
@@ -103,6 +127,20 @@ export default function SourcesView({ scenarioId, onSynced, mode, onOpenDemo, on
             <span className="muted small">1. Change a mock source below. 2. Press <strong>Sync now</strong>. 3. Open Investigation or Ask AI to see the effect.</span>
           </div>
           <div className="demo-grid">
+            {cases.length > 0 && (
+              <div className="demo-trace" data-testid="demo-trace">
+                <div className="demo-trace-head">
+                  <h3>Design trace for <span className="mono">{traceId}</span></h3>
+                  <p className="small muted">Procore → NetSuite → Arena PLM → SolidWorks PDM. These two cases change sample records in both scenarios; press <strong>Sync now</strong> to see them.</p>
+                </div>
+                <div data-testid="demo-trace-in-app">
+                  <span className="k">In the app now</span>
+                  {trace.data ? <TraceResult chain={trace.data} /> : <span className="muted small"> …</span>}
+                </div>
+                <div className="demo-grid">{cases.map(caseCard)}</div>
+              </div>
+            )}
+
             <div className="demo-card" data-testid="demo-missing-build">
               <h3>Missing NetSuite build record</h3>
               <p className="small">
@@ -128,7 +166,7 @@ export default function SourcesView({ scenarioId, onSynced, mode, onOpenDemo, on
                 >
                   {demo.removed ? `Restore ${demo.buildId} at NetSuite` : `Remove ${demo.buildId} from NetSuite`}
                 </button>
-                <button className="btn btn-ghost" data-testid="demo-open-chain" onClick={() => setOpenChain(true)}>
+                <button className="btn btn-ghost" data-testid="demo-open-chain" onClick={() => setOpenChain({ scenarioId: demo.scenarioId, complaintId: demo.complaintId })}>
                   Open evidence chain
                 </button>
               </div>
@@ -256,7 +294,7 @@ export default function SourcesView({ scenarioId, onSynced, mode, onOpenDemo, on
           </div>
         </section>
       )}
-      {openChain && demo && <EvidenceDrawer scenarioId={demo.scenarioId} complaintId={demo.complaintId} onClose={() => setOpenChain(false)} />}
+      {openChain && <EvidenceDrawer scenarioId={openChain.scenarioId} complaintId={openChain.complaintId} onClose={() => setOpenChain(null)} />}
     </div>
   );
 }

@@ -3,10 +3,11 @@ import { test, expect, type Page } from '@playwright/test';
 // Runs against the real app (npm run dev): API server pulling from the mock source server over HTTP.
 
 async function healthy(request: import('@playwright/test').APIRequestContext) {
-  for (const system of ['complaints', 'procore', 'netsuite', 'plm', 'sheets']) {
+  for (const system of ['complaints', 'procore', 'netsuite', 'plm', 'pdm', 'sheets']) {
     await request.post('/api/demo/sources/outage', { data: { system, down: false } });
   }
   await request.post('/api/demo/sources/missing-build', { data: { removed: false } });
+  for (const caseId of ['revision-conflict', 'missing-drawing']) await request.post('/api/demo/sources/case', { data: { caseId, active: false } });
   await request.post('/api/sources/sync', { data: {} });
 }
 
@@ -23,7 +24,7 @@ async function openSources(page: Page, scenario: 'balanced-crews' | 'one-crew-do
 
 test('Sources page: every source shows its last successful sync, record count, and no error', async ({ page }) => {
   await openSources(page);
-  for (const system of ['complaints', 'procore', 'netsuite', 'plm', 'sheets']) {
+  for (const system of ['complaints', 'procore', 'netsuite', 'plm', 'pdm', 'sheets']) {
     const row = page.getByTestId(`source-row-${system}`);
     await expect(row).toBeVisible();
     await expect(page.getByTestId(`source-count-${system}`)).toHaveText(/^\d+$/);
@@ -53,7 +54,7 @@ test('demo 1: a missing NetSuite build breaks the chain; restore + Sync now make
   await expect(page.getByTestId('demo-build-at-source')).toHaveText('Record missing');
   await expect(page.getByTestId('demo-build-in-app')).toContainText('verified'); // not until the next sync
   await page.getByTestId('sync-now').click();
-  await expect(page.getByTestId('sync-result')).toContainText('all 5 sources pulled successfully');
+  await expect(page.getByTestId('sync-result')).toContainText('all 6 sources pulled successfully');
   await expect(page.getByTestId('demo-build-in-app')).toContainText('unknown · build link missing');
   await page.getByTestId('demo-open-chain').click();
   await expect(page.getByTestId('evidence-grade')).toContainText(/unknown/i);
@@ -187,7 +188,7 @@ for (const theme of ['light', 'dark'] as const) {
       ['inconclusive finding title', '.finding.inconclusive h2', 'text', 4.5],
       ['outcome badge', '[data-testid="decision-outcome"]', 'text', 4.5],
       ['rev C headline rate', '.rate-pair .rate-c', 'text', 3],
-      ['scenario picker help', '.scenario-option .so-help', 'text', 4.5],
+      ['scenario picker help', '.scenario-row .so-help', 'text', 4.5],
       ['step number', '.summary-card .step-num', 'text', 4.5],
       ['View evidence button', '[data-testid="view-evidence"]', 'text', 4.5],
       ['sidebar demo user', '[data-testid="simulated-identity"] .shell-profile-label span', 'text', 4.5],

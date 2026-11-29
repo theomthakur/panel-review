@@ -1,8 +1,12 @@
+import { useState } from 'react';
+import LoadingState from './LoadingState';
 import { getApi } from '../api/client';
 import { MODE_LABEL, time } from '../format';
 import { useAsync } from '../useAsync';
 
 export default function ActivityView() {
+  const [sort, setSort] = useState('newest');
+  const [decision, setDecision] = useState('');
   const data = useAsync(
     () =>
       getApi().then(async (a) => {
@@ -12,8 +16,10 @@ export default function ActivityView() {
     [],
   );
   if (data.error) return <p className="error-text" role="alert">{data.error}</p>;
-  if (!data.data) return <p className="muted">Loading activity…</p>;
+  if (!data.data) return <LoadingState label="Loading activity…" />;
   const { audit, drafts, requests } = data.data;
+  const entries = audit.entries.filter((entry) => !decision || entry.decision === decision);
+  if (sort === 'oldest') entries.reverse();
   return (
     <div className="stack" data-testid="activity">
       <div className="row-end">
@@ -49,15 +55,32 @@ export default function ActivityView() {
         </section>
       </div>
       <section className="card">
-        <div className="card-head"><h2>Audit log</h2><span className="muted small">Newest first</span></div>
+        <div className="card-head"><h2>Audit log</h2></div>
+        <div className="filters">
+          <label>
+            Decision
+            <select value={decision} onChange={(event) => setDecision(event.target.value)}>
+              <option value="">All decisions</option>
+              <option value="allowed">Allowed</option>
+              <option value="denied">Denied</option>
+            </select>
+          </label>
+          <label>
+            Sort by time
+            <select value={sort} onChange={(event) => setSort(event.target.value)}>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </label>
+        </div>
         <div className="table-wrap">
           <table className="table" data-testid="audit-table">
             <thead>
-              <tr><th>Time</th><th>User</th><th>Agent</th><th>Mode</th><th>Action</th><th>Target</th><th>Decision</th><th>Detail</th></tr>
+              <tr><th aria-sort={sort === 'newest' ? 'descending' : 'ascending'}>Time (UTC)</th><th>User</th><th>Agent</th><th>Mode</th><th>Action</th><th>Target</th><th>Decision</th><th>Detail</th></tr>
             </thead>
             <tbody>
-              {audit.entries.length === 0 && <tr><td colSpan={8} className="muted">No entries.</td></tr>}
-              {audit.entries.map((e) => (
+              {entries.length === 0 && <tr><td colSpan={8} className="muted">No matching entries.</td></tr>}
+              {entries.map((e) => (
                 <tr key={e.id} data-testid={`audit-${e.id}`} data-action={e.action} data-decision={e.decision}>
                   <td className="nowrap mono small">{time(e.at)}</td>
                   <td>{e.user}</td>

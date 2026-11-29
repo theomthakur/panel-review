@@ -198,3 +198,27 @@ test('mobile layout keeps navigation, actions and evidence usable without page o
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: 'e2e/.results/mobile-complaints.png', fullPage: true });
 });
+
+test('complaint date controls apply to the full result set before paging', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('tab-complaints').click();
+  const table = page.getByTestId('complaint-table');
+  const dates = table.locator('tbody tr[data-testid] td:nth-child(2)');
+  await expect(dates).toHaveCount(25);
+  const newest = await dates.first().innerText();
+  await page.getByTestId('page-next').click();
+  await expect(page.getByTestId('complaint-total')).toHaveText('140 matching');
+  await page.getByLabel('Sort by date').selectOption('oldest');
+  await expect(page.getByTestId('page-prev')).toBeDisabled();
+  await expect(page.getByTestId('complaint-total')).toHaveText('140 matching');
+  const oldest = await dates.first().innerText();
+  expect(oldest < newest).toBe(true);
+  await page.getByText('Date range', { exact: true }).click();
+  await page.getByLabel('From', { exact: true }).fill(newest);
+  await expect(page.getByTestId('complaint-total')).not.toHaveText('140 matching');
+  await expect(dates.first()).toHaveText(newest);
+  expect((await dates.allTextContents()).every((date) => date === newest)).toBe(true);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.getByTestId('complaint-total')).toHaveText('140 matching');
+  await expect(dates.first()).toHaveText(oldest);
+});

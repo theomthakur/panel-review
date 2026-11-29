@@ -139,6 +139,14 @@ export interface RawNetsuiteBuild {
   version: number;
 }
 
+// ---- Arena PLM (mock): released item revisions with their parts list, and change orders ----
+export interface RawBomLine {
+  line: number;
+  partNumber: string;
+  description: string;
+  qty: number;
+}
+
 export interface RawPlmRevision {
   recordId: string; // "PLM-WP-210-C"
   item: string;
@@ -146,6 +154,42 @@ export interface RawPlmRevision {
   status: 'released';
   effectiveFrom: string;
   effectiveTo: string | null;
+  changeOrder: string; // the Arena ECO that released this revision, e.g. "ECO-0412"
+  bom: RawBomLine[]; // the released parts list
+  version: number;
+}
+
+export interface RawPlmChange {
+  ecoId: string; // "ECO-0412"
+  item: string;
+  fromRevision: string;
+  toRevision: Revision;
+  status: 'released';
+  releasedAt: string; // date
+  reason: string;
+  approvedBy: string[]; // roles, not people
+  version: number;
+}
+
+// ---- SolidWorks PDM (mock): drawing file versions and the version linked to each Arena release ----
+// Sample metadata only: no CAD files. Checksums are made-up sample values.
+export interface RawPdmFile {
+  fileId: string; // "WP-210.SLDDRW@7"
+  fileName: string; // "WP-210.SLDDRW"
+  fileVersion: number;
+  revisionLabel: string; // revision label in the title block
+  state: 'Released' | 'Obsolete' | 'Work in progress';
+  checkedInAt: string;
+  checksum: string; // sample value
+  version: number;
+}
+
+export interface RawPdmLink {
+  linkId: string; // "LINK-WP-210-C"
+  arenaRecordId: string; // "PLM-WP-210-C"
+  changeOrder: string; // "ECO-0412"
+  fileId: string; // "WP-210.SLDDRW@7"
+  linkedAt: string;
   version: number;
 }
 
@@ -172,6 +216,9 @@ export interface RawDataset {
   procoreChangeEvents: RawProcoreChangeEvent[];
   netsuiteBuilds: RawNetsuiteBuild[];
   plmRevisions: RawPlmRevision[];
+  plmChanges: RawPlmChange[];
+  pdmFiles: RawPdmFile[];
+  pdmLinks: RawPdmLink[];
   sheetRows: RawSheetRow[];
   xref: RawXref[];
   asOf?: Partial<Record<SourceSystem, string>>; // per source, when its data was current (set by ingestion)
@@ -521,6 +568,13 @@ export function generateRaw(spec: ScenarioSpec): RawDataset {
       status: 'released',
       effectiveFrom: '2023-06-01',
       effectiveTo: dateOnly(PLM_REV_C_EFFECTIVE - DAY),
+      changeOrder: 'ECO-0298',
+      bom: [
+        { line: 10, partNumber: 'PN-4410', description: 'Panel core, 2440 x 1220 mm', qty: 1 },
+        { line: 20, partNumber: 'PN-5120', description: 'Wet-area membrane, 1.2 mm', qty: 1 },
+        { line: 30, partNumber: 'PN-6031', description: 'EPDM base gasket', qty: 2 },
+        { line: 40, partNumber: 'PN-7002', description: 'Fastener kit', qty: 1 },
+      ],
       version: 4,
     },
     {
@@ -530,8 +584,52 @@ export function generateRaw(spec: ScenarioSpec): RawDataset {
       status: 'released',
       effectiveFrom: dateOnly(PLM_REV_C_EFFECTIVE),
       effectiveTo: null,
+      changeOrder: 'ECO-0412',
+      bom: [
+        { line: 10, partNumber: 'PN-4410', description: 'Panel core, 2440 x 1220 mm', qty: 1 },
+        { line: 20, partNumber: 'PN-5188', description: 'Wet-area membrane, 0.8 mm laminate', qty: 1 },
+        { line: 30, partNumber: 'PN-6031', description: 'EPDM base gasket', qty: 2 },
+        { line: 40, partNumber: 'PN-7002', description: 'Fastener kit', qty: 1 },
+        { line: 50, partNumber: 'PN-6140', description: 'Seal-line tape, 25 mm', qty: 3 },
+      ],
       version: 2,
     },
+  ];
+
+  const plmChanges: RawPlmChange[] = [
+    {
+      ecoId: 'ECO-0298',
+      item: PANEL_ITEM,
+      fromRevision: 'A',
+      toRevision: 'B',
+      status: 'released',
+      releasedAt: '2023-06-01',
+      reason: 'Added a second EPDM base gasket.',
+      approvedBy: ['Design engineering', 'Manufacturing engineering', 'Quality'],
+      version: 3,
+    },
+    {
+      ecoId: 'ECO-0412',
+      item: PANEL_ITEM,
+      fromRevision: 'B',
+      toRevision: 'C',
+      status: 'released',
+      releasedAt: dateOnly(PLM_REV_C_EFFECTIVE),
+      reason: 'Thinner laminate membrane and added seal-line tape to cut panel weight.',
+      approvedBy: ['Design engineering', 'Manufacturing engineering', 'Quality', 'Procurement'],
+      version: 2,
+    },
+  ];
+
+  const pdmFiles: RawPdmFile[] = [
+    { fileId: 'WP-210.SLDDRW@4', fileName: 'WP-210.SLDDRW', fileVersion: 4, revisionLabel: 'B', state: 'Obsolete', checkedInAt: '2023-05-24T17:12:00Z', checksum: 'sample-sha256:4b1e0c7a', version: 2 },
+    { fileId: 'WP-210.SLDDRW@6', fileName: 'WP-210.SLDDRW', fileVersion: 6, revisionLabel: 'C (draft)', state: 'Obsolete', checkedInAt: '2025-02-11T15:40:00Z', checksum: 'sample-sha256:a90d33f2', version: 1 },
+    { fileId: 'WP-210.SLDDRW@7', fileName: 'WP-210.SLDDRW', fileVersion: 7, revisionLabel: 'C', state: 'Released', checkedInAt: '2025-02-26T19:05:00Z', checksum: 'sample-sha256:9f2c61be', version: 1 },
+  ];
+
+  const pdmLinks: RawPdmLink[] = [
+    { linkId: 'LINK-WP-210-B', arenaRecordId: 'PLM-WP-210-B', changeOrder: 'ECO-0298', fileId: 'WP-210.SLDDRW@4', linkedAt: '2023-06-01T13:00:00Z', version: 1 },
+    { linkId: 'LINK-WP-210-C', arenaRecordId: 'PLM-WP-210-C', changeOrder: 'ECO-0412', fileId: 'WP-210.SLDDRW@7', linkedAt: '2025-03-01T13:00:00Z', version: 1 },
   ];
 
   const xref: RawXref[] = [
@@ -547,6 +645,9 @@ export function generateRaw(spec: ScenarioSpec): RawDataset {
     procoreChangeEvents,
     netsuiteBuilds,
     plmRevisions,
+    plmChanges,
+    pdmFiles,
+    pdmLinks,
     sheetRows,
     xref,
   };
