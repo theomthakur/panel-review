@@ -15,6 +15,7 @@ function accessScreen(message: string) {
   <meta name="robots" content="noindex">
   <title>Demo access · Panel Review</title>
   <link rel="icon" href="/panel-review-mark.svg" type="image/svg+xml">
+  <script src="/theme-init.js"></script>
   <link rel="stylesheet" href="/demo-access.css">
 </head>
 <body>
@@ -50,7 +51,7 @@ export function createDemoAccess(passcode: string, webRoot: string) {
     res.set('X-Robots-Tag', 'noindex');
     next();
   });
-  for (const asset of ['panel-review-mark.svg', 'demo-access.css']) {
+  for (const asset of ['panel-review-mark.svg', 'demo-access.css', 'theme-init.js']) {
     access.get('/' + asset, (_req, res) => res.sendFile(asset, { root: webRoot }));
   }
 

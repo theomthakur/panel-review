@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   font-family: system-ui, sans-serif;
   --bg: #f7f8f8;
   --card: #fff;
@@ -10,17 +10,16 @@
   --button-text: #fff;
   --error: #a8321f;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141716;
-    --card: #1d211f;
-    --ink: #eff3f0;
-    --muted: #bac4bd;
-    --border: #49534c;
-    --accent: #a6f5ae;
-    --button-text: #16251c;
-    --error: #ffb4a3;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141716;
+  --card: #1d211f;
+  --ink: #eff3f0;
+  --muted: #bac4bd;
+  --border: #49534c;
+  --accent: #a6f5ae;
+  --button-text: #16251c;
+  --error: #ffb4a3;
 }
 * { box-sizing: border-box; }
 body {

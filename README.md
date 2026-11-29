@@ -92,7 +92,7 @@ All counts come from the synthetic fixtures, and the page says so.
 
 ## Theme
 
-Use **Appearance** at the bottom of the left sidebar (Light / Dark / System). It stays available as icons when the sidebar is collapsed. Your choice is remembered in this browser; System follows the OS. Colors are based on Veev's public palette (see `web/src/theme.css`).
+Use **Appearance** at the bottom of the left sidebar (Light / Dark). It stays available as icons when the sidebar is collapsed. Light is the default, and your choice is remembered in this browser. Colors are based on Veev's public palette (see `web/src/theme.css`).
 
 ## Ask AI
 

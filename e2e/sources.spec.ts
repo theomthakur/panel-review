@@ -212,15 +212,18 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
-test('System theme follows the OS setting', async ({ browser }) => {
-  for (const scheme of ['light', 'dark'] as const) {
-    const ctx = await browser.newContext({ colorScheme: scheme });
-    const page = await ctx.newPage();
-    await page.goto('/');
-    await page.getByTestId('theme-system').click();
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', scheme);
-    await expect(page.locator('html')).toHaveAttribute('data-theme-pref', 'system');
-    await ctx.close();
-  }
+test('Light is the default and legacy System settings fall back to it', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.getByTestId('theme-light')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('theme-switch').getByRole('button')).toHaveCount(2);
+  await page.evaluate(() => localStorage.setItem('panel-review.theme', 'system'));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  expect(await page.evaluate(() => localStorage.getItem('panel-review.theme'))).toBe('light');
+  await page.getByTestId('theme-dark').click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByTestId('theme-dark')).toHaveAttribute('aria-pressed', 'true');
 });

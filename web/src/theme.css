@@ -1,4 +1,4 @@
-/* Panel Review themes: Light / Dark / System.
+/* Panel Review themes: Light / Dark.
  * Colour reference: Veev's public palette (veev.com theme variables): graphite #3D3D3D,
  * gray #535862, slate #8D988E, olive #9A9C83, sand #C7C8BA, mint #A6F5AE,
  * seafoam #CAF2CE, frost #DFEAE0, ice #E7E9EC, cloud #F7F8F8, body text #2B2B2B.
@@ -61,7 +61,7 @@
   --synthetic-border: #dedfd3;
 }
 
-/* Dark: chosen explicitly, or System on a dark OS (unless Light was chosen). */
+/* Dark is an explicit appearance choice. */
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #141716;

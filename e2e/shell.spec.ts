@@ -67,7 +67,7 @@ test('desktop rail supports Tab and Enter navigation without losing the current 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.getByTestId('theme-dark')).toHaveAttribute('aria-pressed', 'true');
   await page.screenshot({ path: 'e2e/.results/shell-collapsed-settings-dark.png' });
-  await page.getByTestId('theme-system').click();
+  await page.getByTestId('theme-light').click();
 });
 
 test('mobile drawer traps focus, closes on Escape and selection, and restores focus', async ({ page }) => {
@@ -83,10 +83,9 @@ test('mobile drawer traps focus, closes on Escape and selection, and restores fo
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('button', { name: 'Close navigation menu' })).toBeFocused();
   await page.keyboard.press('Shift+Tab');
-  await expect(page.getByTestId('theme-system')).toBeFocused(); // settings are the last stop in the drawer
-  for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+Tab');
+  await expect(page.getByTestId('theme-dark')).toBeFocused(); // settings are the last stop in the drawer
+  for (let i = 0; i < 2; i++) await page.keyboard.press('Shift+Tab');
   await expect(page.getByTestId('tab-demo')).toBeFocused(); // last item of the secondary section
-  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
