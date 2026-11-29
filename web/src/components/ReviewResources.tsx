@@ -164,7 +164,8 @@ export function Presentation({ onOpenDiagram, onStartWalkthrough }: { onOpenDiag
 
   return (
     <section className="card review-deck" ref={deck} aria-label="Veev submission presentation">
-      <div className="deck-toolbar">
+      <div className="deck-toolbar deck-header">
+        {fullscreen && <span className="deck-brand"><img src="/panel-review-mark.svg" alt="" width="24" height="27" />Panel Review</span>}
         {document.fullscreenEnabled && <button className="btn btn-ghost" type="button" onClick={() => void toggleFullscreen().catch(() => undefined)}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>}
       </div>
       <div className="deck-slide" aria-live="polite">

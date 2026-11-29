@@ -1,11 +1,4 @@
 .review-deck { display: grid; gap: 14px; }
-.review-deck:fullscreen {
-  align-content: start;
-  padding: clamp(16px, 4vw, 48px);
-  overflow: auto;
-  width: 100%;
-  background: var(--bg);
-}
 .deck-toolbar, .deck-buttons {
   display: flex;
   align-items: center;
@@ -35,7 +28,53 @@
 .deck-points dd { margin: 0; line-height: 1.5; color: var(--muted); }
 @media (max-width: 860px) { .deck-points { grid-template-columns: 1fr; } }
 
-.review-deck > .deck-toolbar:first-child { justify-content: flex-end; }
+.deck-header { justify-content: flex-end; }
+.review-deck:fullscreen {
+  --deck-gutter: clamp(18px, 4vmin, 60px);
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
+  justify-items: center;
+  gap: clamp(14px, 3vmin, 40px);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--deck-gutter);
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--bg);
+}
+.review-deck:fullscreen > * { width: 100%; max-width: 1720px; }
+.review-deck:fullscreen .deck-header { justify-content: space-between; }
+.deck-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text-strong); }
+.review-deck:fullscreen .deck-slide {
+  align-self: center;
+  align-content: center;
+  min-height: min(62vh, 900px);
+  padding: clamp(22px, 5vmin, 78px);
+  gap: clamp(12px, 2vmin, 28px);
+  border-radius: clamp(12px, 2vmin, 26px);
+}
+.review-deck:fullscreen .deck-section { font-size: clamp(13px, 1.35vmin, 19px); }
+.review-deck:fullscreen .deck-slide h2 {
+  max-width: 24ch;
+  font-size: clamp(34px, 5.25vmin, 78px);
+  line-height: 1.06;
+}
+.review-deck:fullscreen .deck-lead { max-width: 64ch; font-size: clamp(16px, 1.95vmin, 28px); }
+.review-deck:fullscreen .deck-points {
+  gap: clamp(10px, 1.6vmin, 24px);
+  margin-top: clamp(4px, 1.5vmin, 24px);
+}
+.review-deck:fullscreen .deck-points > div { padding: clamp(14px, 2vmin, 28px); border-radius: 12px; }
+.review-deck:fullscreen .deck-points dt { font-size: clamp(16px, 1.65vmin, 24px); }
+.review-deck:fullscreen .deck-points dd { font-size: clamp(14px, 1.35vmin, 20px); }
+.review-deck:fullscreen .deck-toolbar .btn, .review-deck:fullscreen .deck-footer > span {
+  font-size: clamp(13px, 1.2vmin, 17px);
+}
+@media (max-width: 860px), (max-height: 600px) {
+  .review-deck:fullscreen .deck-slide { min-height: auto; align-self: start; }
+}
 
 .system-flow { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .system-lane {

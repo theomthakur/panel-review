@@ -221,3 +221,25 @@ test('reviewer resources open from the sidebar and the deck follows the submissi
   await deck.getByRole('button', { name: 'Open walkthrough' }).click();
   await expect(page.getByRole('region', { name: 'Guided walkthrough' })).toBeVisible();
 });
+
+test('fullscreen centers the slide and keeps navigation within the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/');
+  await page.getByTestId('tab-presentation').click();
+  const deck = page.getByRole('region', { name: 'Veev submission presentation' });
+  const title = deck.getByRole('heading', { level: 2 });
+  const inlineSize = parseFloat(await title.evaluate((el) => getComputedStyle(el).fontSize));
+  await deck.getByRole('button', { name: 'Fullscreen', exact: true }).click();
+  await expect(deck.getByRole('button', { name: 'Exit fullscreen' })).toBeVisible();
+  expect(await deck.evaluate((el) => document.fullscreenElement === el)).toBe(true);
+  const slide = (await deck.locator('.deck-slide').boundingBox())!;
+  const view = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+  expect(Math.abs(slide.y + slide.height / 2 - view.height / 2)).toBeLessThan(0.1 * view.height);
+  expect(slide.width).toBeLessThan(view.width);
+  expect(parseFloat(await title.evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThan(inlineSize);
+  await page.keyboard.press('ArrowRight');
+  await expect(deck).toContainText('Slide 2 of 5');
+  await expect(deck.getByRole('button', { name: 'Next slide' })).toBeInViewport();
+  await deck.getByRole('button', { name: 'Exit fullscreen' }).click();
+  await expect(deck.getByRole('button', { name: 'Fullscreen', exact: true })).toBeVisible();
+});
