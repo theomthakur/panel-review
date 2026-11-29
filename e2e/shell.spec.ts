@@ -1,0 +1,158 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function expectAlignedShell(page: Page) {
+  const header = await page.locator('.header-row').first().boundingBox();
+  const heading = await page.locator('.page-heading').boundingBox();
+  expect(header).not.toBeNull();
+  expect(heading).not.toBeNull();
+  expect(Math.abs(header!.x - heading!.x)).toBeLessThan(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+}
+
+test('desktop rail preserves the active page, labels, tooltips, and remembered width', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page).toHaveTitle('Panel Review');
+  await expectAlignedShell(page);
+  await page.getByTestId('tab-complaints').click();
+  const active = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Complaints', exact: true });
+  await expect(active).toHaveAttribute('aria-current', 'page');
+  const expanded = await page.locator('.sidebar').boundingBox();
+  await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click();
+  await expect(active).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('h1')).toHaveText('Complaints');
+  expect((await page.locator('.sidebar').boundingBox())!.width).toBeLessThan(expanded!.width);
+  await expectAlignedShell(page);
+  for (const name of ['Investigation', 'Complaints', 'Ask AI', 'Analytics', 'Sources', 'Activity', 'Demo controls']) {
+    const button = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name, exact: true });
+    await expect(button).toHaveAttribute('title', name);
+    await button.focus();
+    await expect(button.locator('.shell-tooltip')).toBeVisible();
+  }
+  await page.screenshot({ path: 'e2e/.results/shell-desktop-rail.png' });
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Expand sidebar', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Expand sidebar', exact: true }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Collapse sidebar', exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Collapse sidebar', exact: true })).toBeVisible();
+  await page.screenshot({ path: 'e2e/.results/shell-desktop-expanded.png' });
+  const favicon = await page.locator('link[rel="icon"]').getAttribute('href');
+  await expect(page.locator('.sidebar .shell-mark')).toHaveAttribute('src', favicon!);
+  expect((await page.request.get(favicon!)).ok()).toBe(true);
+});
+
+test('desktop rail supports Tab and Enter navigation without losing the current page', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Expand sidebar', exact: true })).toBeFocused();
+  await page.getByTestId('tab-investigation').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('tab-complaints')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('tab-ask')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('tab-analytics')).toBeFocused(); // Reporting
+  await page.keyboard.press('Enter');
+  await expect(page.locator('h1')).toHaveText('Analytics');
+  await expect(page.getByTestId('tab-analytics')).toHaveAttribute('aria-current', 'page');
+  // the settings area follows the navigation, and works from the keyboard while collapsed
+  await page.getByTestId('tab-demo').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('theme-light')).toBeFocused();
+  await expect(page.getByTestId('theme-light').locator('.shell-tooltip')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByTestId('theme-dark')).toHaveAttribute('aria-pressed', 'true');
+  await page.screenshot({ path: 'e2e/.results/shell-collapsed-settings-dark.png' });
+  await page.getByTestId('theme-system').click();
+});
+
+test('mobile drawer traps focus, closes on Escape and selection, and restores focus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.getByRole('button', { name: 'Open navigation menu', exact: true });
+  const drawer = page.getByRole('dialog', { name: 'Workspace navigation' });
+  await expect(page.getByTestId('tab-investigation')).toBeHidden();
+  await expectAlignedShell(page);
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await expect(drawer).toBeVisible();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('button', { name: 'Close navigation menu' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByTestId('theme-system')).toBeFocused(); // settings are the last stop in the drawer
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+Tab');
+  await expect(page.getByTestId('tab-demo')).toBeFocused(); // last item of the secondary section
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Close navigation menu' })).toBeFocused();
+  await page.screenshot({ path: 'e2e/.results/shell-mobile-drawer.png' });
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await page.getByTestId('tab-analytics').press('Enter');
+  await expect(drawer).toHaveCount(0);
+  await expect(menu).toBeFocused();
+  await expect(page.locator('h1')).toHaveText('Analytics');
+  await expect(page.locator('.shell-current-page')).toHaveText('Analytics');
+  await menu.click();
+  await expect(page.getByTestId('tab-analytics')).toHaveAttribute('aria-current', 'page');
+  await page.locator('.shell-backdrop').click({ position: { x: 370, y: 300 } });
+  await expect(menu).toBeFocused();
+  await expectAlignedShell(page);
+  await page.screenshot({ path: 'e2e/.results/shell-mobile-closed.png' });
+});
+
+test('resizing keeps the desktop preference separate from the mobile drawer', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click();
+  await page.setViewportSize({ width: 600, height: 900 });
+  await page.getByRole('button', { name: 'Open navigation menu', exact: true }).click();
+  await expect(page.locator('.shell-nav-label').first()).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.getByRole('button', { name: 'Expand sidebar', exact: true })).toBeVisible();
+  await expect(page.locator('.workspace')).not.toHaveAttribute('inert');
+  await page.getByTestId('tab-activity').click();
+  await expect(page.locator('h1')).toHaveText('Activity');
+  await page.setViewportSize({ width: 600, height: 900 });
+  await expect(page.locator('.sidebar')).toBeHidden();
+  await expect(page.locator('.shell-current-page')).toHaveText('Activity');
+});
+
+test('sidebar still works when browser storage is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.getItem = () => { throw new Error('Storage unavailable'); };
+    Storage.prototype.setItem = () => { throw new Error('Storage unavailable'); };
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click();
+  await page.getByTestId('tab-activity').click();
+  await expect(page.locator('h1')).toHaveText('Activity');
+});
+
+test('expanded sidebar: primary pages first, Reporting, a secondary section, then the demo user and appearance', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const order = await page.locator('.sidebar-nav .nav-item').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
+  expect(order).toEqual(['tab-investigation', 'tab-complaints', 'tab-ask', 'tab-analytics', 'tab-sources', 'tab-activity', 'tab-demo']);
+  await expect(page.locator('.nav-group-label').nth(1)).toHaveText('Reporting');
+  await expect(page.locator('.nav-group.secondary')).toContainText('Demo controls');
+  const user = page.getByTestId('simulated-identity');
+  await expect(user).toContainText('pm.alex');
+  await expect(user).toContainText('Simulated demo user');
+  const userBox = (await user.boundingBox())!;
+  const themeBox = (await page.getByTestId('theme-switch').boundingBox())!;
+  expect(userBox.y).toBeGreaterThan(500); // at the bottom of the sidebar
+  expect(themeBox.y).toBeGreaterThan(userBox.y);
+  await expect(page.getByTestId('theme-switch')).toBeVisible();
+  // the header carries the labeled Demo scenario picker, with one sentence per scenario
+  await expect(page.getByTestId('scenario-switcher')).toContainText('Demo scenario');
+  await expect(page.getByTestId('scenario-option-balanced-crews')).toContainText('compared fairly');
+  await expect(page.getByTestId('scenario-option-one-crew-dominates')).toContainText('mostly measures that crew');
+});
