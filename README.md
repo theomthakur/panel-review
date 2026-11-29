@@ -1,0 +1,113 @@
+# Panel Review — leak investigation demo
+
+Panel Review is a synthetic-data demo that helps a product manager decide who should investigate wall-panel leaks. Two scenarios have the same overall leak counts, 41 of 180 revision C homes and 9 of 210 revision B homes, but lead to different next steps.
+
+## Run
+
+From the repository root, with Node.js 24:
+
+```bash
+npm run setup
+npm run dev
+```
+
+Open [localhost:5173](http://localhost:5173). The two investigation scenarios work without an AI key.
+
+## Quick walkthrough
+
+1. In **Investigation**, select **One crew dominates**. The app recommends a field-ops installation check. Open **View evidence** to see why.
+2. Switch to **Crews balanced**. The overall counts are the same, and the result now calls for engineering review. Open the draft preview to see what would be sent for review.
+3. With an OpenRouter key configured, open **Ask AI**, choose **Tell me about the complaints**, and use **View evidence** to check the numbers in the reply.
+
+## Try the workspace
+
+The sidebar has three parts. **Investigate** (Investigation, Complaints, Ask AI) comes first, then **Reporting** (Analytics). A smaller **Data and demo** section holds Sources, Activity and Demo controls. The simulated demo user and the **Appearance** setting (Light, Dark or System) are at the bottom.
+
+Pick a **Demo scenario** at the top. Each one is explained in one sentence:
+- **Crews balanced:** Investigation shows what we found, why it matters and what to do next. The next step is to preview and confirm a draft change request for rev C.
+- **One crew dominates:** the next step is to preview and confirm a field-ops installation check for Crew 3. A change request isn't available.
+
+**View evidence** opens a side panel with:
+- how many complaints we could verify;
+- the decision checks;
+- the crew breakdown;
+- the written report.
+
+Every request still goes read-only → preview → explicit confirmation.
+
+## Sources and sync
+
+`npm run dev` starts three processes:
+- **Mock source systems** on :3002, built from the existing fixtures. Each system has its own endpoint: `/complaints|procore|netsuite|plm|sheets/:scenario`.
+- **The API server** on :3001. It pulls each source over HTTP into raw staging, keeps the last good snapshot when a pull fails, and joins the snapshots into the redacted view the dashboard and Ask AI read.
+- **The web app** on :5173.
+
+The **Sources** page shows each source's last successful sync, record count, data-as-of time, and any error, with a **Sync now** button. **Demo controls** has the two source simulations, which only take effect after Sync now, plus **Reset demo**:
+1. **Missing NetSuite build:** remove build `WO-10332` (CMP-48213's panel P-7731), sync, and the evidence chain breaks. Restore it, sync, and the chain is verified again.
+2. **Source outage:** make one source return 503, sync, and the app keeps that source's last good snapshot, showing its age and the error.
+
+## Analytics
+
+All counts come from the synthetic fixtures, and the page says so.
+- **Evidence quality:**
+  - verified revision coverage against the 50% checkpoint;
+  - complaints missing a build link or a revision link, with example IDs that open the evidence chain;
+  - where each step of the chain breaks;
+  - when each source last synced.
+- **Same leak rates, different decisions:**
+  - Pick a scenario card; this also switches the app's scenario.
+  - The bubble chart puts each crew's share of verified rev C homes on x and its rev C − rev B gap on y. Bubble area is the crew's verified homes.
+  - Hover or Tab to a bubble for its tooltip. Click it, press Enter, or use the crew chips to see exact counts.
+  - **Table** shows the same data as rows.
+- **What a pilot would measure:**
+  - baseline, target and method for three KPIs: time to answer, verified revision coverage, and Sheet reconciliation time;
+  - an ROI calculator whose inputs are labelled as assumptions, never Veev results.
+
+## Theme
+
+Use **Appearance** at the bottom of the left sidebar (Light / Dark / System). It stays available as icons when the sidebar is collapsed. Your choice is remembered in this browser; System follows the OS. Colors are based on Veev's public palette (see `web/src/theme.css`).
+
+## Ask AI
+
+The **Ask AI** page is a chat about the selected scenario. Try **Tell me about the complaints**: the reply is a few plain sentences with the real counts. Small numbers in the reply mark the records it relies on. If a source failed to sync, or too few complaints can be verified, the reply says so in a note. **View evidence** under each reply opens a side panel with the counts, supporting records, gaps, sources and the read-only lookups used. Closing it returns you to the conversation. The model chooses which read-only tools to call: decision checks, crew breakdown, complaint search, and complaint evidence.
+- **Follow-ups:** they send up to 6 earlier turns as context. The model must look records up again before citing them.
+- **One conversation per scenario.** **New conversation** clears it.
+- **Citations:** chips sit inline in the claim they support. Server evidence cards sit beside it. Tool details are under **How this answer was produced**.
+- **Opening a citation:** a complaint opens its evidence chain over the chat. A check or crew jumps to that row in Investigation, and **Back to your Ask AI answer** returns you to the same answer, focused.
+- **Server-owned:** rates, checks and the allowed next action come from the server. The action button opens the usual preview-and-confirm flow.
+- **Identity:** simulated (`pm.alex`).
+
+**Setup (OpenRouter, Claude Haiku 5.5):**
+1. Create `.env` at the repository root using `.env.example` as a template. Git ignores `.env`.
+2. Paste your key right after `OPENROUTER_API_KEY=`, with no quotes or spaces, then save.
+3. Restart `npm run dev` from the repository root to load the key.
+
+Until a key is set, Ask AI shows this setup message and its buttons are disabled.
+
+`npm run e2e:ask` tests the page in a browser on separate ports (:3101 and :5273) with a scripted test model, so it needs no key. Those answers are labelled "not live".
+
+## Check
+
+```bash
+npm run typecheck   # server + web
+npm test            # server unit and API tests (vitest)
+npm run e2e         # both scenarios in a real browser (Playwright); starts the app if it isn't running
+npm run e2e:ask     # Ask panel: both questions x both scenarios, scripted model, separate ports
+```
+
+## What's real and what's a stand-in
+
+- **Data layer:** the demo stores data in memory. The raw, core and serving layers model the proposed Postgres design, with synthetic personal data kept in raw staging.
+- **AI:** the investigation summary is a deterministic template. Ask AI uses a live model when configured. The server computes the checks, controls which action can be taken, and verifies the figures in chat replies.
+- **Demo scope:** the source systems, identities, IDs and links are simulated. Drafts stay in the demo.
+
+## Development
+
+Built with AI assistance from Claude Code and Codex.
+
+## Layout
+
+- `CONTRACT.md` and `shared/contract.ts`: the API contract both halves were built against.
+- `server/`: Express + TypeScript API.
+- `web/`: React + Vite UI. `npm --prefix web run dev:mocks` runs it without the server.
+- `e2e/`: Playwright tests for both scenarios.
