@@ -1,0 +1,19 @@
+{
+  "name": "veev-leak-investigation-demo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Synthetic-data demo of the wall-panel leak investigation from VEEV-DESIGN-APPROACH.md",
+  "scripts": {
+    "setup": "npm install && npm --prefix server install && npm --prefix web install",
+    "dev": "concurrently -n sources,server,web -c magenta,blue,green \"npm --prefix server run mock\" \"npm --prefix server run dev\" \"npm --prefix web run dev\"",
+    "test": "npm --prefix server test",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix web run typecheck",
+    "build": "npm --prefix web run build",
+    "e2e": "playwright test",
+    "e2e:ask": "playwright test -c playwright.ask.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "concurrently": "9.1.2"
+  }
+}

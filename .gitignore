@@ -1,0 +1,10 @@
+node_modules/
+*/node_modules/
+web/dist/
+e2e/.results/
+playwright-report/
+e2e/.results-ask/
+# Secrets: keep real keys out of Git, keep the example in.
+.env
+.env.*
+!.env.example
