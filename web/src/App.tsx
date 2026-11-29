@@ -34,6 +34,13 @@ const TABS: { id: Tab; label: string; intro: string }[] = [
   { id: 'demo', label: 'Demo controls', intro: 'Simulate source problems for the demo, then sync to see how the app responds.' },
 ];
 
+function localGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
 export default function App() {
   const [starting, setStarting] = useState(true);
   const [startupShown, setStartupShown] = useState(false);
@@ -156,7 +163,11 @@ export default function App() {
         )}
         <main className="main" id="main">
           <div className="page-heading">
-            <div><h1>{TABS.find((t) => t.id === tab)?.label}</h1><p>{TABS.find((t) => t.id === tab)?.intro}</p></div>
+            <div>
+              {tab === 'investigation' && <p className="page-greeting">{localGreeting()}</p>}
+              <h1>{TABS.find((t) => t.id === tab)?.label}</h1>
+              <p>{TABS.find((t) => t.id === tab)?.intro}</p>
+            </div>
           </div>
           {!scenarioId && scenarios.data?.length === 0 && <p role="status">No demo scenarios are available.</p>}
           {walkStep !== null && tab === 'investigation' && (

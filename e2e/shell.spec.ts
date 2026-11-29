@@ -243,3 +243,21 @@ test('fullscreen centers the slide and keeps navigation within the viewport', as
   await deck.getByRole('button', { name: 'Exit fullscreen' }).click();
   await expect(deck.getByRole('button', { name: 'Fullscreen', exact: true })).toBeVisible();
 });
+
+test('the home greeting follows browser time and stays on Investigation', async ({ browser }) => {
+  const date = new Date('2026-11-29T16:00:00Z');
+  for (const [timezoneId, greeting] of [
+    ['America/New_York', 'Good morning'],
+    ['Europe/Paris', 'Good afternoon'],
+    ['Asia/Kolkata', 'Good evening'],
+  ]) {
+    const context = await browser.newContext({ timezoneId });
+    const page = await context.newPage();
+    await page.clock.setFixedTime(date);
+    await page.goto('http://localhost:5173/');
+    await expect(page.getByText(greeting, { exact: true })).toBeVisible();
+    await page.getByTestId('tab-complaints').click();
+    await expect(page.getByText(greeting, { exact: true })).toHaveCount(0);
+    await context.close();
+  }
+});

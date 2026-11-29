@@ -403,3 +403,5 @@
   .panel-shell .nav-item { min-height: 38px; padding-block: 7px; }
   .panel-shell .nav-group.secondary { padding-top: 8px; }
 }
+
+.page-heading .page-greeting { margin: 0 0 4px; color: var(--accent); font-size: 13px; font-weight: 650; }
