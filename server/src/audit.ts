@@ -1,5 +1,4 @@
 import type { AuditEntry, SessionMode } from './types';
-import { FIXED_NOW } from './config';
 import { nextCounter, state } from './state';
 
 export function audit(e: {
@@ -11,7 +10,7 @@ export function audit(e: {
   decision: 'allowed' | 'denied';
   detail: string;
 }): AuditEntry {
-  const entry: AuditEntry = { id: `AUD-${String(nextCounter('audit')).padStart(4, '0')}`, at: FIXED_NOW, ...e };
+  const entry: AuditEntry = { id: `AUD-${String(nextCounter('audit')).padStart(4, '0')}`, at: new Date().toISOString(), ...e };
   state.audit.push(entry);
   return entry;
 }

@@ -31,12 +31,12 @@ export default function AnalyticsView({ scenarioId, scenarios, onSelectScenario,
         <strong>Synthetic demo data.</strong> Pilot targets and ROI estimates come from the submission. This demo uses synthetic records.
       </p>
 
-      <PilotKpis inv={inv} askLatencies={askLatencies} />
+      <PilotScorecard inv={inv} askLatencies={askLatencies} />
 
       <section className="card" aria-labelledby="eq-title" data-testid="evidence-quality">
         <div className="card-head"><h2 id="eq-title">Evidence quality</h2><span className="muted small">Can each complaint be traced to the revision installed in that home?</span></div>
         {all.error && <p className="error-text" role="alert">{all.error}</p>}
-        {inv && links.data ? <EvidenceQuality inv={inv} lc={links.data} onOpenComplaint={setEvidenceId} /> : !all.error && <p className="muted">Loading…</p>}
+        {inv && links.data ? <EvidenceQuality lc={links.data} onOpenComplaint={setEvidenceId} /> : !all.error && <p className="muted">Loading…</p>}
         {links.error && <p className="error-text" role="alert">{links.error}</p>}
         <SourceSyncStrip overview={sources.data} error={sources.error} onOpenSources={onOpenSources} />
       </section>
@@ -64,22 +64,19 @@ const STATUS_LABEL: Record<EvidenceLink['status'], string> = {
 };
 const STATUS_ORDER: EvidenceLink['status'][] = ['linked', 'none_found', 'inferred', 'changed', 'conflicting', 'missing'];
 
-function EvidenceQuality({ inv, lc, onOpenComplaint }: { inv: Investigation; lc: LinkCoverage; onOpenComplaint: (id: string) => void }) {
-  const cov = inv.coverage;
+const SOURCE_COVERAGE = [
+  { source: 'Complaints system', evidence: 'Complaint matched to a home', step: 'complaint_to_home' },
+  { source: 'Procore', evidence: 'Installed panel serial', step: 'home_to_installed_panel' },
+  { source: 'NetSuite', evidence: 'Factory build record', step: 'panel_to_build_record' },
+  { source: 'Arena PLM', evidence: 'Released design revision', step: 'build_to_plm_revision' },
+  { source: 'SolidWorks PDM', evidence: 'Drawing linked to the release', step: 'release_to_drawing' },
+] satisfies { source: string; evidence: string; step: EvidenceLink['step'] }[];
+
+function EvidenceQuality({ lc, onOpenComplaint }: { lc: LinkCoverage; onOpenComplaint: (id: string) => void }) {
   const n = lc.totalComplaints;
   return (
     <>
       <div className="kpi-tiles">
-        <div className="kpi-tile" data-testid="kpi-verified-coverage">
-          <span className="k">Verified revision coverage</span>
-          <span className="kpi-value mono">{pct(cov.verifiedShare)}</span>
-          <span className="small"><span className="mono">{cov.byGrade.verified}</span> of <span className="mono">{cov.totalComplaints}</span> complaints traced to a verified installed revision</span>
-          <div className="meter" role="img" aria-label={`${pct(cov.verifiedShare)} verified; checkpoint ${pct(cov.checkpoint)}`}>
-            <span className="meter-fill" style={{ width: `${cov.verifiedShare * 100}%` }} />
-            <span className="meter-tick" style={{ left: `${cov.checkpoint * 100}%` }} />
-          </div>
-          <span className="muted small">Checkpoint {pct(cov.checkpoint)}: below it, the app won't compare revisions. {cov.passed ? 'Passed.' : 'Not passed.'}</span>
-        </div>
         <div className="kpi-tile" data-testid="kpi-missing-build">
           <span className="k">Missing a build link</span>
           <span className="kpi-value mono">{lc.missingBuildLink}</span>
@@ -100,6 +97,24 @@ function EvidenceQuality({ inv, lc, onOpenComplaint }: { inv: Investigation; lc:
         </div>
       </div>
 
+      <h3 className="sub">What each source contributes</h3>
+      <p className="muted small">Each percentage is the share of all {n} complaints with a linked record at that step. A complaint can link to more than one source.</p>
+      <div className="source-coverage" aria-label="Evidence coverage by source" data-testid="source-coverage">
+        {SOURCE_COVERAGE.map(({ step, source, evidence }) => {
+          const linked = lc.steps.find((row) => row.step === step)?.counts.linked ?? 0;
+          const share = n ? linked / n : 0;
+          return (
+            <div key={step} className="source-coverage-row">
+              <div><strong>{source}</strong><span className="muted small">{evidence}</span></div>
+              <div className="score-track" aria-hidden="true"><span style={{ width: pct(share, 2) }} /></div>
+              <span className="source-metric"><strong>{n ? pct(share) : '—'}</strong> <span className="muted small">{linked} of {n}</span></span>
+            </div>
+          );
+        })}
+      </div>
+      <p className="muted small">Procore and the field-issue Sheet also provide field-change notes. Those checks are shown in the link details below.</p>
+      <details className="analytics-disclosure">
+        <summary>See missing, inferred and conflicting links</summary>
       <h3 className="sub">Where the chain breaks</h3>
       <p className="muted small">Each row is one step of the evidence chain, across all {n} complaints. Hover or focus a segment for its count.</p>
       <ul className="link-funnel" data-testid="link-funnel" aria-label="Evidence chain steps">
@@ -122,6 +137,7 @@ function EvidenceQuality({ inv, lc, onOpenComplaint }: { inv: Investigation; lc:
       <div className="legend small" aria-hidden="true">
         {STATUS_ORDER.map((st) => <span key={st}><i className={`seg-${st}`} />{STATUS_LABEL[st]}</span>)}
       </div>
+      </details>
     </>
   );
 }
@@ -167,7 +183,7 @@ function SourceSyncStrip({ overview, error, onOpenSources }: { overview: Sources
           })}
         </ul>
       )}
-      <button type="button" className="link small" onClick={onOpenSources}>Open Sources for errors and Sync now →</button>
+      <button type="button" className="link small" onClick={onOpenSources}>View source status →</button>
     </>
   );
 }
@@ -365,14 +381,35 @@ function NumberField({ id, label, value, onChange, min = 0, step = 1, prefix, su
 
 const money = (v: number) => `${v < 0 ? '−' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 
-function PilotKpis({ inv, askLatencies }: { inv: Investigation | null; askLatencies: number[] }) {
+function PilotScorecard({ inv, askLatencies }: { inv: Investigation | null; askLatencies: number[] }) {
   const sorted = [...askLatencies].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
   const median = !sorted.length ? null : sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 
   return (
     <section className="card" aria-labelledby="pilot-title" data-testid="pilot">
-      <div className="card-head"><h2 id="pilot-title">Pilot KPIs</h2><span className="muted small">Veev submission §1.5 · Baselines in weeks 1–2, targets at day 90</span></div>
+      <div className="card-head"><h2 id="pilot-title">Pilot scorecard</h2><span className="muted small">Day-90 targets from the Veev submission</span></div>
+      <div className="score-grid">
+        <article className="score-feature" data-testid="kpi-verified-coverage">
+          <h3>Verified revision coverage</h3>
+          <p className="score-now"><strong>{inv ? pct(inv.coverage.verifiedShare) : '—'}</strong><span>{inv ? `${inv.coverage.byGrade.verified} of ${inv.coverage.totalComplaints} demo complaints` : 'Waiting for scenario data'}</span></p>
+          <div className="score-track" role="img" aria-label={`Demo coverage ${inv ? pct(inv.coverage.verifiedShare) : 'pending'}, proposed target 80%`}>
+            <span style={{ width: inv ? pct(inv.coverage.verifiedShare, 2) : '0%' }} />
+            <i className="score-target" style={{ left: '80%' }} />
+          </div>
+          <p className="score-scale small"><span>0%</span><strong>80% pilot target</strong><span>100%</span></p>
+        </article>
+        <div className="score-secondary">
+          <article><h3>Time to accepted answer</h3><strong>Under 1 hour</strong><span>Median target · measured in pilot</span></article>
+          <article><h3>Sheet reconciliation</h3><strong>50% less time</strong><span>Target · about 12 hours/week assumed today</span></article>
+          <article><h3>Adoption</h3><strong>80% or more</strong><span>Of new pilot leak investigations</span></article>
+          <article><h3>Answer quality</h3><strong>9 in 10 claims</strong><span>Supported by cited records</span></article>
+          <article><h3>Net capacity value</h3><strong>+$1,050/mo</strong><a href="#roi-title">Estimated · try the ROI calculator</a></article>
+          <article><h3>Safety</h3><strong>Zero incidents</strong><span>Agent writes or restricted data exposure</span></article>
+        </div>
+      </div>
+      <details className="analytics-disclosure">
+        <summary>How we measure these KPIs</summary>
       <div className="table-scroll">
         <table className="table kpi-table" data-testid="kpi-table">
           <thead><tr><th scope="col">KPI</th><th scope="col">Baseline (weeks 1–2)</th><th scope="col">Target (day 90)</th><th scope="col">How we measure it</th><th scope="col">Demo preview</th></tr></thead>
@@ -429,6 +466,7 @@ function PilotKpis({ inv, askLatencies }: { inv: Investigation | null; askLatenc
           </tbody>
         </table>
       </div>
+      </details>
     </section>
   );
 }

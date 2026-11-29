@@ -19,7 +19,8 @@ async function openSources(page: Page, scenario: 'balanced-crews' | 'one-crew-do
   await page.getByTestId(`scenario-option-${scenario}`).click();
   await page.getByTestId(`tab-${tab}`).click();
   await expect(page.getByTestId('sources-table')).toBeVisible();
-  await expect(page.getByTestId('sources-transport')).toContainText('Pulled over HTTP from http://localhost:3002');
+  await expect(page.getByTestId('sources-transport')).toContainText('Last checked');
+  if (tab === 'sources') await expect(page.getByTestId('sources-transport')).toContainText('Sources sync on startup');
 }
 
 test('Sources page: every source shows its last successful sync, record count, and no error', async ({ page }) => {

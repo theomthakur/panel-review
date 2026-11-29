@@ -123,8 +123,8 @@ export default function SourcesView({ scenarioId, onSynced, mode, onOpenDemo, on
   const demoControls = data?.demo && demo ? (
         <section className="card" data-testid="sources-demo">
           <div className="card-head">
-            <h2>Simulate a source problem</h2>
-            <span className="muted small">1. Change a mock source below. 2. Press <strong>Sync now</strong>. 3. Open Investigation or Ask AI to see the effect.</span>
+            <h2>Simulate a data issue</h2>
+            <span className="muted small">Change a mock record below, then select <strong>Sync now</strong> to see how the investigation responds.</span>
           </div>
           <div className="demo-grid">
             {cases.length > 0 && (
@@ -209,16 +209,12 @@ export default function SourcesView({ scenarioId, onSynced, mode, onOpenDemo, on
           <div>
             <h2>{mode === 'demo' ? 'Sync the mock sources' : 'Source systems'}</h2>
             <p className="muted small" data-testid="sources-transport">
-              {data
-                ? data.transport === 'http'
-                  ? <>Pulled over HTTP from <span className="mono">{data.baseUrl}</span> into raw staging, then joined into the redacted view the dashboard and Ask AI read.</>
-                  : 'Pulled in-process (test mode) into raw staging.'
-                : 'Loading…'}
-              {data?.lastRun && <> Last sync run: {localTime(data.lastRun.finishedAt)} ({ago(data.lastRun.finishedAt, now)}).</>}
+              {data?.lastRun ? <>Last checked {localTime(data.lastRun.finishedAt)} ({ago(data.lastRun.finishedAt, now)}).</> : 'Checking source status…'}
+              {mode === 'sources' && ' Sources sync on startup. This page uses the saved snapshot.'}
             </p>
           </div>
-          <button className="btn btn-primary" data-testid="sync-now" onClick={() => void syncNow()} disabled={busy !== null}>
-            {busy === 'sync' ? 'Syncing…' : 'Sync now'}
+          <button className={mode === 'demo' ? 'btn btn-primary' : 'btn btn-ghost'} data-testid="sync-now" onClick={() => void syncNow()} disabled={busy !== null}>
+            {busy === 'sync' ? 'Syncing…' : mode === 'demo' ? 'Sync now' : 'Refresh sources'}
           </button>
         </div>
         {result && (
@@ -254,7 +250,7 @@ export default function SourcesView({ scenarioId, onSynced, mode, onOpenDemo, on
                 <tr key={s.sourceSystem} data-testid={`source-row-${s.sourceSystem}`} data-state={state}>
                   <td>
                     <strong>{SYSTEM_LABEL[s.sourceSystem]}</strong>
-                    <div className="endpoint mono">{s.endpoint}</div>
+                    <details className="source-endpoint"><summary>Endpoint</summary><span className="endpoint mono">{s.endpoint}</span></details>
                   </td>
                   <td>
                     <span className={`src-status ${state}`} data-testid={`source-status-${s.sourceSystem}`}>

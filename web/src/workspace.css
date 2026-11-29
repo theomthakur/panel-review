@@ -339,3 +339,62 @@
 .demo-trace { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
 .demo-trace-head h3 { margin: 0 0 4px; font-size: 14px; }
 .demo-trace-head p { margin: 0; }
+
+/* Shared review controls */
+.filters label:has(select) { position: relative; }
+.filters label:has(select)::after {
+  content: ''; position: absolute; right: 14px; bottom: 14px; width: 6px; height: 6px;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg); pointer-events: none;
+}
+.filters select { appearance: none; min-height: 36px; padding-inline: 11px 35px; color: var(--text); }
+@media (forced-colors: active) {
+  .filters select { appearance: auto; }
+  .filters label:has(select)::after { display: none; }
+}
+.close-icon {
+  display: inline-grid; place-items: center; flex: 0 0 36px; min-height: 36px; width: 36px;
+  padding: 0; border: 1px solid transparent; border-radius: 8px;
+  font: inherit; font-size: 24px; line-height: 1; background: var(--surface-2); color: var(--text); cursor: pointer;
+}
+.close-icon:hover { border-color: var(--border-strong); }
+.modal-head { gap: 12px; }
+
+.walkthrough-start { margin-left: auto; }
+.walkthrough { display: flex; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding: 16px 18px; margin-bottom: 16px; border: 1px solid var(--accent-border); border-radius: 10px; background: var(--accent-weak); color: var(--text); }
+.walkthrough h2 { font-size: 17px; margin: 3px 0; }
+.walkthrough p { margin: 0; }
+.walkthrough > div:first-child { flex: 1 1 300px; }
+.walkthrough-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+@media (max-width: 760px) {
+  .walkthrough-start { margin-left: 0; }
+  .panel-shell .scenario-row .so-help { flex-basis: 100%; }
+}
+
+.score-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; }
+.score-feature, .score-secondary article { padding: 14px; border: 1px solid var(--border); background: var(--surface-2); border-radius: 9px; }
+.score-feature h3, .score-secondary h3 { margin: 0; color: var(--muted); font-size: 12px; font-weight: 650; }
+.score-now { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 9px; margin: 6px 0 12px; }
+.score-now strong { color: var(--text-strong); font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.score-now span, .score-secondary article > span, .score-secondary article > a { font-size: 12px; }
+.score-track { position: relative; height: 10px; border-radius: 5px; background: var(--surface-3); }
+.score-track > span { display: block; height: 100%; border-radius: inherit; background: var(--g-verified); }
+.score-target { position: absolute; width: 2px; height: 16px; top: -3px; background: var(--text-strong); }
+.score-scale { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); }
+.score-secondary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.score-secondary article { display: flex; flex-direction: column; gap: 4px; }
+.score-secondary article > strong { color: var(--text-strong); font-size: 16px; }
+.analytics-disclosure { margin-block: 14px 0; }
+.analytics-disclosure > summary, .source-endpoint > summary { color: var(--accent); cursor: pointer; font-weight: 600; }
+.analytics-disclosure > .table-scroll { margin-top: 12px; }
+.source-coverage { display: grid; gap: 10px; margin: 12px 0; }
+.source-coverage-row { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(0, 2fr) auto; align-items: center; gap: 8px 14px; }
+.source-coverage-row > div:first-child { display: flex; flex-direction: column; }
+.source-metric { min-width: 90px; text-align: right; white-space: nowrap; }
+.source-endpoint { margin-top: 4px; font-size: 11px; }
+@media (max-width: 1000px) { .score-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .score-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .source-coverage-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .source-coverage-row .score-track { grid-column: 1 / -1; grid-row: 2; }
+}

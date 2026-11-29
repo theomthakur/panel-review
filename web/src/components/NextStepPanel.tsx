@@ -122,11 +122,11 @@ export default function NextStepPanel({
       {isCandidate ? (
         <div className="next-body">
           <p className="summary-lead">
-            Send rev {d.candidateRevision} to engineering as a <strong>draft change request</strong>.
+            Review a <strong>draft request</strong> asking engineering to investigate rev {d.candidateRevision}.
           </p>
           <p className="small muted">You'll see exactly what will be saved before you confirm. Engineering decides; nothing is approved or released here.</p>
           <button className="btn btn-primary" data-testid="prepare-change-request" disabled={busy} onClick={() => askToLeave('cr')}>
-            {busy && !preview ? 'Preparing…' : 'Prepare draft change request'}
+            {busy && !preview ? 'Preparing…' : 'Preview engineering request'}
           </button>
         </div>
       ) : (
@@ -140,14 +140,14 @@ export default function NextStepPanel({
               {d.fieldOpsTarget.verifiedHomes} homes in scope, {d.fieldOpsTarget.leakHomes} with a leak complaint · WP-210 wet-area wall panel
             </p>
           )}
-          <p className="small muted">This is a check, not a judgment of the crew.</p>
+          <p className="small muted">Field operations would check the installation details and report what they find.</p>
           <div className="actions">
             <button className="btn btn-primary" data-testid="prepare-field-ops" disabled={busy} onClick={() => askToLeave('fo')}>
-              {busy && !preview ? 'Preparing…' : 'Prepare field-ops check'}
+              {busy && !preview ? 'Preparing…' : 'Preview installation check'}
             </button>
           </div>
           <p className="unavailable" data-testid="change-request-unavailable">
-            <span className="k">Draft change request</span> Not available yet: it needs a fair comparison, with the coverage checkpoint and all four checks passing.
+            <span className="k">Engineering review</span> The comparison cannot separate the panel design from installation.
           </p>
         </div>
       )}
@@ -162,29 +162,29 @@ export default function NextStepPanel({
 
       {leaving && (
         <Modal
-          title="Leave the read-only investigation?"
+          title="Open the request preview?"
           onClose={cancel}
           footer={
             <>
               <button className="btn btn-ghost" data-testid="stay-read-only" onClick={cancel}>
-                Stay in read-only investigation
+                Keep investigating
               </button>
               <button className="btn btn-primary" data-testid="start-session" onClick={() => prepare(leaving)}>
-                {leaving === 'cr' ? 'Leave read-only and start change-request session' : 'Leave read-only and start field-ops request session'}
+                Open preview
               </button>
             </>
           }
         >
           <div data-testid="leave-read-only-dialog">
             <p>
-              The investigation so far has been <strong>read-only</strong>: the agent had no tool that can write anything.
+              The investigation is <strong>read-only</strong>. A separate request session gives you a preview to review.
             </p>
             <p>
               {leaving === 'cr'
-                ? 'Starting a change-request session gives the agent one draft-only tool. It prepares a preview of a draft engineering change request; nothing is created until you confirm that exact preview, and the agent can never approve or release it.'
-                : 'Starting a field-ops request session lets the agent prepare a preview of one installation-check request; nothing is created until you confirm that exact preview.'}
+                ? 'If you confirm, the app saves a draft for engineering review. Engineering owns approval and release.'
+                : 'If you confirm, the app saves one request for field operations to inspect the installation.'}
             </p>
-            <p className="muted small">In this demo, anything you confirm is saved only as a local demo record on this machine.</p>
+            <p className="muted small">Confirmed requests appear in Activity as demo records.</p>
           </div>
         </Modal>
       )}

@@ -14,6 +14,13 @@ import SourcesView from './components/SourcesView';
 
 const STARTUP_MIN_MS = 700;
 
+const WALKTHROUGH = [
+  { title: 'Find the leak pattern', scenario: 'balanced-crews', instructions: 'Compare the two leak rates in What we found. With the gap visible across crews, the PM can ask engineering to review rev C.' },
+  { title: 'See why the recommendation changes', scenario: 'one-crew-dominates', instructions: 'The overall rates are the same. One crew accounts for most of the verified rev C homes, so the PM should ask field operations to check installation.' },
+  { title: 'Follow the evidence', scenario: 'one-crew-dominates', instructions: 'Open the complaint trace to follow an example from the installed panel through the factory build, released revision, and drawing.' },
+  { title: 'Review the proposed action', scenario: 'one-crew-dominates', instructions: 'Select Preview installation check, then Open preview. Read what the PM would ask field operations to check. Close the preview to keep exploring.' },
+] as const;
+
 type Tab = 'investigation' | 'ask' | 'analytics' | 'complaints' | 'sources' | 'activity' | 'demo';
 
 const TABS: { id: Tab; label: string; intro: string }[] = [
@@ -29,6 +36,7 @@ const TABS: { id: Tab; label: string; intro: string }[] = [
 export default function App() {
   const [starting, setStarting] = useState(true);
   const [startupShown, setStartupShown] = useState(false);
+  const [walkStep, setWalkStep] = useState<number | null>(null);
   const [tab, setTab] = useState<Tab>('investigation');
   const [scenarioId, setScenarioId] = useState<ScenarioId | null>(null);
   const [resetKey, setResetKey] = useState(0);
@@ -68,6 +76,13 @@ export default function App() {
 
   function selectScenario(id: ScenarioId) {
     setScenarioId(id); setSessionMode(null); setFocus(null); setStartRequest(null); setAskEvidenceId(null); setAskReturnEntry(null);
+  }
+
+  function goToWalkStep(index: number) {
+    setWalkStep(index);
+    selectScenario(WALKTHROUGH[index].scenario);
+    setTab('investigation');
+    window.scrollTo({ top: 0 });
   }
 
   const scenarios = useAsync(() => getApi().then((a) => a.listScenarios()), [resetKey]);
@@ -118,12 +133,13 @@ export default function App() {
   }
 
   return (
-    <PageShell currentPage={tab} user={investigation.data?.actor.user ?? 'pm.alex'} onNavigate={(p) => { setFocus(null); if (p === 'ask') setAskReturnEntry(null); setTab(p); }}>
+    <PageShell currentPage={tab} user={investigation.data?.actor.user ?? 'pm.alex'} onNavigate={(p) => { setWalkStep(null); setFocus(null); if (p === 'ask') setAskReturnEntry(null); setTab(p); }}>
         <Header
           scenarios={scenarios.data ?? []}
           scenariosError={scenarios.error}
           selected={scenarioId}
-          onSelect={selectScenario}
+          onSelect={(id) => { setWalkStep(null); selectScenario(id); }}
+          onStartWalkthrough={() => goToWalkStep(0)}
           actor={investigation.data ? { ...investigation.data.actor, mode: sessionMode ?? investigation.data.actor.mode } : null}
         />
         {banner && (
@@ -137,6 +153,25 @@ export default function App() {
             <div><h1>{TABS.find((t) => t.id === tab)?.label}</h1><p>{TABS.find((t) => t.id === tab)?.intro}</p></div>
           </div>
           {!scenarioId && scenarios.data?.length === 0 && <p role="status">No demo scenarios are available.</p>}
+          {walkStep !== null && tab === 'investigation' && (
+            <section className="walkthrough" aria-label="Guided walkthrough">
+              <div aria-live="polite">
+                <p className="small muted">Walkthrough · {walkStep + 1} of {WALKTHROUGH.length}</p>
+                <h2>{WALKTHROUGH[walkStep].title}</h2>
+                <p>{WALKTHROUGH[walkStep].instructions}</p>
+              </div>
+              <div className="walkthrough-actions">
+                {walkStep === 2 && (
+                  <button type="button" className="btn btn-ghost" onClick={() => setFocus({ section: 'trace', highlight: '', nonce: Date.now() })}>Open complaint trace</button>
+                )}
+                {walkStep > 0 && <button type="button" className="btn btn-ghost" onClick={() => goToWalkStep(walkStep - 1)}>Back</button>}
+                {walkStep < WALKTHROUGH.length - 1
+                  ? <button type="button" className="btn btn-primary" onClick={() => goToWalkStep(walkStep + 1)}>Next step</button>
+                  : <button type="button" className="btn btn-primary" onClick={() => setWalkStep(null)}>Finish</button>}
+                {walkStep < WALKTHROUGH.length - 1 && <button type="button" className="link" onClick={() => setWalkStep(null)}>Exit walkthrough</button>}
+              </div>
+            </section>
+          )}
           {scenarioId && tab === 'investigation' && (
             <InvestigationView
               key={`${scenarioId}-${resetKey}-${dataKey}`}
@@ -145,7 +180,7 @@ export default function App() {
               onSessionChange={setSessionMode}
               focus={focus}
               startRequest={startRequest}
-              onBackToAsk={focus ? () => { setFocus(null); setTab('ask'); } : undefined}
+              onBackToAsk={focus && askReturnEntry !== null ? () => { setFocus(null); setTab('ask'); } : undefined}
             />
           )}
           {scenarioId && tab === 'ask' && (

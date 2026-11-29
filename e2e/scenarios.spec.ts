@@ -80,6 +80,7 @@ test('balanced crews: checks pass, PM previews and confirms a draft change reque
 
   await page.getByTestId('tab-activity').click();
   await expect(page.locator('[data-action="confirm_change_request"][data-decision="allowed"]')).toHaveCount(1);
+  await page.getByRole('combobox', { name: 'Show', exact: true }).selectOption('all');
   await expect(page.locator('[data-action="leave_read_only_investigation"]')).toHaveCount(2);
   await page.screenshot({ path: 'e2e/.results/balanced-crews.png', fullPage: true });
 });
@@ -222,4 +223,30 @@ test('complaint date controls apply to the full result set before paging', async
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.getByTestId('complaint-total')).toHaveText('140 matching');
   await expect(dates.first()).toHaveText(oldest);
+});
+
+test('walkthrough switches scenarios, opens evidence, and leaves requests unconfirmed', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start walkthrough' }).click();
+  const guide = page.getByRole('region', { name: 'Guided walkthrough' });
+  await expect(guide).toContainText('Find the leak pattern');
+  await expect(page.getByTestId('investigation')).toHaveAttribute('data-scenario', 'balanced-crews');
+  await guide.getByRole('button', { name: 'Next step' }).click();
+  await expect(page.getByTestId('investigation')).toHaveAttribute('data-scenario', 'one-crew-dominates');
+  await guide.getByRole('button', { name: 'Next step' }).click();
+  await guide.getByRole('button', { name: 'Open complaint trace' }).click();
+  const evidence = page.getByTestId('evidence-panel');
+  await expect(evidence).toBeVisible();
+  await expect(evidence.getByRole('button', { name: 'Close', exact: true })).toHaveText('×');
+  await evidence.getByRole('button', { name: 'Close', exact: true }).click();
+  await guide.getByRole('button', { name: 'Next step' }).click();
+  await page.getByRole('button', { name: 'Preview installation check' }).click();
+  await page.getByRole('button', { name: 'Open preview', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Preview: field-ops installation check' })).toBeVisible();
+  await page.getByTestId('cancel-action').click();
+  await guide.getByRole('button', { name: 'Finish' }).click();
+  await expect(guide).toHaveCount(0);
+  await page.getByTestId('tab-activity').click();
+  await page.getByRole('combobox', { name: 'Show', exact: true }).selectOption('reads');
+  await expect(page.getByTestId('audit-table')).toContainText('Viewed complaint evidence');
 });

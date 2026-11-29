@@ -119,7 +119,8 @@ for (const scenario of SCENARIOS) {
       await page.getByTestId('ask-start-action').click();
       await expect(page.getByTestId('tab-investigation')).toHaveAttribute('aria-current', 'page');
       await expect(page.getByTestId('leave-read-only-dialog')).toBeVisible();
-      await expect(page.getByTestId('start-session')).toContainText(scenario === 'balanced-crews' ? 'change-request session' : 'field-ops request session');
+      await expect(page.getByTestId('start-session')).toHaveText('Open preview');
+      await expect(page.getByTestId('leave-read-only-dialog')).toContainText(scenario === 'balanced-crews' ? 'draft for engineering review' : 'field operations to inspect');
       await expect(page.getByTestId('preview-payload')).toHaveCount(0);
       await page.getByTestId('stay-read-only').click();
       await expect(page.getByTestId('session-mode')).toContainText(/read-only/i);

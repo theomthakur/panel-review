@@ -15,6 +15,9 @@ test('evidence quality: coverage, missing build/revision links and last sync, la
   await expect(page.getByTestId('kpi-verified-coverage')).toContainText('84 of 140');
   await expect(page.getByTestId('kpi-missing-build')).toContainText('47');
   await expect(page.getByTestId('kpi-missing-revision')).toContainText('25');
+  await expect(page.getByTestId('source-coverage')).toContainText('93 of 140');
+  await expect(page.getByTestId('kpi-verified-coverage')).toContainText('80% pilot target');
+  await page.getByText('See missing, inferred and conflicting links').click();
   await expect(page.getByTestId('funnel-panel_to_build_record')).toContainText('93 linked, 47 missing');
   for (const s of ['complaints', 'procore', 'netsuite', 'plm', 'pdm', 'sheets']) {
     await expect(page.getByTestId(`analytics-sync-${s}`)).toContainText('Synced');
@@ -74,6 +77,7 @@ test('ROI calculator updates when an assumption changes, and is labelled as an e
   await expect(page.getByTestId('roi-net')).toHaveText('−$900');
   await expect(page.getByTestId('roi-breakeven')).toContainText('48 investigations');
   await expect(page.getByTestId('roi-results')).toContainText('not a measured Veev result');
+  await page.getByText('How we measure these KPIs').click();
   const kpis = page.getByTestId('kpi-table');
   await expect(kpis.getByRole('rowheader')).toHaveText([
     'Time to answer a complaint question',

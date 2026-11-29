@@ -75,7 +75,7 @@ function CitationCard({ c, onClose }: { c: Citation; onClose: () => void }) {
     <div className="citation-card" data-testid="citation-detail" role="region" aria-label={`Citation ${c.id}`}>
       <div className="citation-card-head">
         <strong>[{c.id}] {c.label}</strong>
-        <button className="link" onClick={onClose}>Close</button>
+        <button type="button" className="close-icon" aria-label="Close" onClick={onClose}><span aria-hidden="true">×</span></button>
       </div>
       <dl className="kv">
         <dt>Source system</dt><dd>{c.source.sourceSystem}</dd>

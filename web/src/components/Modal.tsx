@@ -20,7 +20,9 @@ export default function Modal({ title, onClose, children, footer, variant = 'mod
       <div className={variant} role="dialog" aria-modal="true" aria-label={title} data-testid={testId ?? (variant === 'modal' ? 'action-modal' : 'drawer')}>
         <div className="modal-head">
           <h3>{title}</h3>
-          <button className="link" aria-label="Close" onClick={onClose}>Close</button>
+          <button type="button" className="close-icon" aria-label="Close" onClick={onClose}>
+            <span aria-hidden="true">×</span>
+          </button>
         </div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}

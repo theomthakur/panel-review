@@ -479,7 +479,7 @@ function AnswerView({ a, latest, onOpenEvidence, onStartAction }: {
             <strong>Next step the app allows:</strong> {isCr ? 'a draft change request for engineering review.' : 'a field-ops installation check (not a change request).'} You'll see a preview before anything is saved.
           </p>
           <button className="btn" type="button" data-testid="ask-start-action" onClick={() => onStartAction(isCr ? 'cr' : 'fo')}>
-            {isCr ? 'Prepare draft change request…' : 'Prepare field-ops check…'}
+            {isCr ? 'Preview engineering request…' : 'Preview installation check…'}
           </button>
         </div>
       )}
