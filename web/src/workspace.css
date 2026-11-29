@@ -404,4 +404,12 @@
   .panel-shell .nav-group.secondary { padding-top: 8px; }
 }
 
-.page-heading .page-greeting { margin: 0 0 4px; color: var(--accent); font-size: 13px; font-weight: 650; }
+.page-heading .page-greeting {
+  margin-top: 0;
+  color: var(--text-strong);
+  font-size: clamp(32px, 3.5vw, 46px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.04em;
+}
+.page-greeting + p { font-size: 14px; }

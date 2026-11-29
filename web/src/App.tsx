@@ -23,7 +23,7 @@ const WALKTHROUGH = [
 ] as const;
 
 const TABS: { id: Tab; label: string; intro: string }[] = [
-  { id: 'investigation', label: 'Investigation', intro: 'What we found, why it matters, and what to do next.' },
+  { id: 'investigation', label: 'Investigation', intro: 'Review the wall-panel leak findings and choose a next step.' },
   { id: 'ask', label: 'Ask AI', intro: 'Ask a question about the selected investigation.' },
   { id: 'analytics', label: 'Analytics', intro: 'Evidence quality, why the same rates lead to different decisions, and what a pilot would measure.' },
   { id: 'complaints', label: 'Complaints', intro: 'Trace each complaint back to its installed panel and revision.' },
@@ -164,8 +164,9 @@ export default function App() {
         <main className="main" id="main">
           <div className="page-heading">
             <div>
-              {tab === 'investigation' && <p className="page-greeting">{localGreeting()}</p>}
-              <h1>{TABS.find((t) => t.id === tab)?.label}</h1>
+              <h1 className={tab === 'investigation' ? 'page-greeting' : undefined}>
+                {tab === 'investigation' ? localGreeting() : TABS.find((t) => t.id === tab)?.label}
+              </h1>
               <p>{TABS.find((t) => t.id === tab)?.intro}</p>
             </div>
           </div>
