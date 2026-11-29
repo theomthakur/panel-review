@@ -139,6 +139,7 @@ test('sidebar still works when browser storage is unavailable', async ({ page })
 test('expanded sidebar: primary pages first, Reporting, a secondary section, then appearance and the demo user', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
+  await expect(page.getByTestId('tab-investigation')).toBeVisible();
   const order = await page.locator('.sidebar-nav .nav-item').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
   expect(order).toEqual(['tab-investigation', 'tab-complaints', 'tab-ask', 'tab-analytics', 'tab-sources', 'tab-activity', 'tab-demo']);
   await expect(page.locator('.nav-group-label').nth(1)).toHaveText('Reporting');
@@ -172,12 +173,24 @@ test('shows the Panel Review mark while initial data loads and respects reduced 
     await route.continue();
   });
   await page.goto('/');
-  const status = page.getByRole('status').filter({ hasText: 'Loading scenarios' });
+  const status = page.getByRole('status').filter({ hasText: 'Loading workspace' });
   try {
+    await expect(status).toContainText('Panel Review');
     await expect(status.locator('img')).toHaveAttribute('src', '/panel-review-mark.svg');
     await expect(status.locator('img')).toHaveCSS('animation-name', 'none');
   } finally {
     release();
   }
   await expect(status).toHaveCount(0);
+  await expect(page.getByTestId('tab-investigation')).toBeVisible();
+});
+
+test('the animated startup mark appears with a warm API and only runs on page load', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const startup = page.getByTestId('workspace-startup');
+  await expect(startup.locator('img')).toHaveCSS('animation-name', 'startup-mark');
+  await expect(page.getByTestId('tab-investigation')).toBeVisible();
+  await page.getByTestId('scenario-option-one-crew-dominates').click();
+  await expect(startup).toHaveCount(0);
 });

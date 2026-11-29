@@ -6,6 +6,7 @@ async function openScenario(page: Page, id: 'balanced-crews' | 'one-crew-dominat
   // Reset demo now lives on the Demo controls page; reset through the same API it calls.
   await page.request.post('/api/reset', { headers: { 'X-Demo-User': 'pm.alex' } });
   await page.goto('/');
+  await expect(page.getByTestId('scenario-switcher')).toBeVisible();
   if (await page.getByRole('button', { name: 'Open navigation menu', exact: true }).isVisible()) {
     await page.getByRole('button', { name: 'Open navigation menu', exact: true }).click();
   }

@@ -1,4 +1,3 @@
-import LoadingState from "./components/LoadingState";
 import { useEffect, useState } from 'react';
 import { errorMessage, getApi } from './api/client';
 import type { AskCitationTarget, ScenarioId, SessionMode } from './api/types';
@@ -13,6 +12,8 @@ import AskPanel, { type AskEntry } from './components/AskPanel';
 import EvidenceDrawer from './components/EvidenceDrawer';
 import SourcesView from './components/SourcesView';
 
+const STARTUP_MIN_MS = 700;
+
 type Tab = 'investigation' | 'ask' | 'analytics' | 'complaints' | 'sources' | 'activity' | 'demo';
 
 const TABS: { id: Tab; label: string; intro: string }[] = [
@@ -26,6 +27,8 @@ const TABS: { id: Tab; label: string; intro: string }[] = [
 ];
 
 export default function App() {
+  const [starting, setStarting] = useState(true);
+  const [startupShown, setStartupShown] = useState(false);
   const [tab, setTab] = useState<Tab>('investigation');
   const [scenarioId, setScenarioId] = useState<ScenarioId | null>(null);
   const [resetKey, setResetKey] = useState(0);
@@ -77,6 +80,17 @@ export default function App() {
     [scenarioId, resetKey, dataKey],
   );
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setStartupShown(true), STARTUP_MIN_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const startupSettled = Boolean(scenarios.error || scenarios.data?.length === 0 || (
+    scenarioId && (investigation.error || investigation.data?.scenarioId === scenarioId)
+  ));
+  useEffect(() => {
+    if (startupShown && startupSettled) setStarting(false);
+  }, [startupShown, startupSettled]);
+
   async function onReset() {
     try {
       const api = await getApi();
@@ -87,6 +101,20 @@ export default function App() {
     } catch (e) {
       setBanner(`Reset failed: ${errorMessage(e)}`);
     }
+  }
+
+  if (starting) {
+    return (
+      <main className="startup" data-testid="workspace-startup">
+        <div className="startup-brand" role="status">
+          <img src="/panel-review-mark.svg" alt="" width="58" height="66" />
+          <span className="startup-title">Panel Review</span>
+          <span className="startup-subtitle">Quality workspace</span>
+          <span className="startup-track" aria-hidden="true" />
+          <span className="sr-only">Loading workspace</span>
+        </div>
+      </main>
+    );
   }
 
   return (
@@ -108,7 +136,7 @@ export default function App() {
           <div className="page-heading">
             <div><h1>{TABS.find((t) => t.id === tab)?.label}</h1><p>{TABS.find((t) => t.id === tab)?.intro}</p></div>
           </div>
-          {!scenarioId && scenarios.loading && <LoadingState label="Loading scenarios…" />}
+          {!scenarioId && scenarios.data?.length === 0 && <p role="status">No demo scenarios are available.</p>}
           {scenarioId && tab === 'investigation' && (
             <InvestigationView
               key={`${scenarioId}-${resetKey}-${dataKey}`}
