@@ -3,7 +3,8 @@ import { errorMessage, getApi } from './api/client';
 import type { AskCitationTarget, ScenarioId, SessionMode } from './api/types';
 import { useAsync } from './useAsync';
 import Header from './components/Header';
-import PageShell from './components/PageShell';
+import PageShell, { type Page as Tab } from './components/PageShell';
+import { SystemDiagram, Presentation } from './components/ReviewResources';
 import InvestigationView, { type EvidenceSection } from './components/InvestigationView';
 import ComplaintsExplorer from './components/ComplaintsExplorer';
 import AnalyticsView from './components/AnalyticsView';
@@ -21,8 +22,6 @@ const WALKTHROUGH = [
   { title: 'Review the proposed action', scenario: 'one-crew-dominates', instructions: 'Select Preview installation check, then Open preview. Read what the PM would ask field operations to check. Close the preview to keep exploring.' },
 ] as const;
 
-type Tab = 'investigation' | 'ask' | 'analytics' | 'complaints' | 'sources' | 'activity' | 'demo';
-
 const TABS: { id: Tab; label: string; intro: string }[] = [
   { id: 'investigation', label: 'Investigation', intro: 'What we found, why it matters, and what to do next.' },
   { id: 'ask', label: 'Ask AI', intro: 'Ask a question about the selected investigation.' },
@@ -30,6 +29,8 @@ const TABS: { id: Tab; label: string; intro: string }[] = [
   { id: 'complaints', label: 'Complaints', intro: 'Trace each complaint back to its installed panel and revision.' },
   { id: 'sources', label: 'Sources', intro: 'Where the data comes from, when it was last synced, and what failed.' },
   { id: 'activity', label: 'Activity', intro: 'Track review decisions and the requests you create.' },
+  { id: 'architecture', label: 'System diagram', intro: 'Follow data from the source systems through the investigation and into the human approval workflow.' },
+  { id: 'presentation', label: 'Presentation', intro: 'A walkthrough of the Veev submission in under five minutes.' },
   { id: 'demo', label: 'Demo controls', intro: 'Simulate source problems for the demo, then sync to see how the app responds.' },
 ];
 
@@ -133,13 +134,18 @@ export default function App() {
   }
 
   return (
-    <PageShell currentPage={tab} user={investigation.data?.actor.user ?? 'pm.alex'} onNavigate={(p) => { setWalkStep(null); setFocus(null); if (p === 'ask') setAskReturnEntry(null); setTab(p); }}>
+    <PageShell
+      currentPage={tab}
+      user={investigation.data?.actor.user ?? 'pm.alex'}
+      onStartWalkthrough={() => goToWalkStep(0)}
+      onNavigate={(p) => { setWalkStep(null); setFocus(null); if (p === 'ask') setAskReturnEntry(null); setTab(p); window.scrollTo({ top: 0 }); }}
+    >
         <Header
           scenarios={scenarios.data ?? []}
+          showScenario={tab !== 'architecture' && tab !== 'presentation'}
           scenariosError={scenarios.error}
           selected={scenarioId}
           onSelect={(id) => { setWalkStep(null); selectScenario(id); }}
-          onStartWalkthrough={() => goToWalkStep(0)}
           actor={investigation.data ? { ...investigation.data.actor, mode: sessionMode ?? investigation.data.actor.mode } : null}
         />
         {banner && (
@@ -223,6 +229,8 @@ export default function App() {
             />
           )}
           {tab === 'activity' && <ActivityView key={resetKey} />}
+          {tab === 'architecture' && <SystemDiagram />}
+          {tab === 'presentation' && <Presentation onOpenDiagram={() => setTab('architecture')} onStartWalkthrough={() => goToWalkStep(0)} />}
         </main>
         <footer className="footer">
           Panel Review · Requests are saved locally, and only after your confirmation.

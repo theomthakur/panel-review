@@ -8,7 +8,7 @@ interface Props {
   selected: ScenarioId | null;
   onSelect: (id: ScenarioId) => void;
   actor: Actor | null;
-  onStartWalkthrough: () => void;
+  showScenario: boolean;
 }
 
 const SCENARIO_HELP: Record<string, string> = {
@@ -16,7 +16,7 @@ const SCENARIO_HELP: Record<string, string> = {
   'one-crew-dominates': 'One crew installed most verified rev C homes, making it hard to separate design from installation.',
 };
 
-export default function Header({ scenarios, scenariosError, selected, onSelect, actor, onStartWalkthrough }: Props) {
+export default function Header({ scenarios, scenariosError, selected, onSelect, actor, showScenario }: Props) {
   return (
     <header className="header">
       <div className="header-row">
@@ -27,7 +27,7 @@ export default function Header({ scenarios, scenariosError, selected, onSelect, 
           <span className="lock" aria-hidden>●</span> {MODE_LABEL[actor?.mode ?? 'read_only_investigation']}
         </span>
       </div>
-      {scenarios.length > 0 && (
+      {showScenario && scenarios.length > 0 && (
         <div className="header-row scenario-row" data-testid="scenario-switcher">
           <span className="scenario-label" id="demo-scenario-label">Demo scenario</span>
           <div className="scenario-options" role="radiogroup" aria-labelledby="demo-scenario-label" aria-describedby={selected ? "demo-scenario-help" : undefined}>
@@ -53,7 +53,6 @@ export default function Header({ scenarios, scenariosError, selected, onSelect, 
             ))}
           </div>
           {selected && <p className="so-help" id="demo-scenario-help">{SCENARIO_HELP[selected]}</p>}
-          <button type="button" className="btn btn-ghost walkthrough-start" onClick={onStartWalkthrough}>Start walkthrough</button>
         </div>
       )}
       {scenariosError && <p className="header-row error-text" role="alert">Could not load scenarios: {scenariosError}</p>}

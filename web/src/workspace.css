@@ -360,14 +360,12 @@
 .close-icon:hover { border-color: var(--border-strong); }
 .modal-head { gap: 12px; }
 
-.walkthrough-start { margin-left: auto; }
 .walkthrough { display: flex; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding: 16px 18px; margin-bottom: 16px; border: 1px solid var(--accent-border); border-radius: 10px; background: var(--accent-weak); color: var(--text); }
 .walkthrough h2 { font-size: 17px; margin: 3px 0; }
 .walkthrough p { margin: 0; }
 .walkthrough > div:first-child { flex: 1 1 300px; }
 .walkthrough-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 @media (max-width: 760px) {
-  .walkthrough-start { margin-left: 0; }
   .panel-shell .scenario-row .so-help { flex-basis: 100%; }
 }
 
@@ -397,4 +395,11 @@
   .score-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .source-coverage-row { grid-template-columns: minmax(0, 1fr) auto; }
   .source-coverage-row .score-track { grid-column: 1 / -1; grid-row: 2; }
+}
+
+@media (min-width: 761px) and (max-height: 920px) {
+  .panel-shell .shell-brand-row { margin-bottom: 16px; }
+  .panel-shell .nav-group + .nav-group { margin-top: 12px; }
+  .panel-shell .nav-item { min-height: 38px; padding-block: 7px; }
+  .panel-shell .nav-group.secondary { padding-top: 8px; }
 }

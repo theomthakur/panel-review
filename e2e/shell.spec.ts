@@ -141,7 +141,7 @@ test('expanded sidebar: primary pages first, Reporting, a secondary section, the
   await page.goto('/');
   await expect(page.getByTestId('tab-investigation')).toBeVisible();
   const order = await page.locator('.sidebar-nav .nav-item').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
-  expect(order).toEqual(['tab-investigation', 'tab-complaints', 'tab-ask', 'tab-analytics', 'tab-sources', 'tab-activity', 'tab-demo']);
+  expect(order).toEqual(['tab-investigation', 'tab-complaints', 'tab-ask', 'tab-analytics', 'tab-walkthrough', 'tab-architecture', 'tab-presentation', 'tab-sources', 'tab-activity', 'tab-demo']);
   await expect(page.locator('.nav-group-label').nth(1)).toHaveText('Reporting');
   await expect(page.locator('.nav-group.secondary')).toContainText('Demo controls');
   const user = page.getByTestId('simulated-identity');
@@ -193,4 +193,30 @@ test('the animated startup mark appears with a warm API and only runs on page lo
   await expect(page.getByTestId('tab-investigation')).toBeVisible();
   await page.getByTestId('scenario-option-one-crew-dominates').click();
   await expect(startup).toHaveCount(0);
+});
+
+test('reviewer resources open from the sidebar and the deck follows the submission', async ({ page }) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(nav.getByRole('button', { name: 'Start walkthrough' })).toBeVisible();
+  await expect(page.getByTestId('scenario-switcher').getByRole('button', { name: 'Start walkthrough' })).toHaveCount(0);
+  await nav.getByRole('button', { name: 'System diagram' }).click();
+  await expect(page.getByRole('heading', { name: 'System diagram', exact: true })).toBeVisible();
+  const diagram = page.frameLocator('iframe[title="Veev system design from source records to engineering approval"]');
+  await expect(diagram.getByText('MCP gateway', { exact: true })).toBeVisible();
+  await expect(diagram.getByText('Engineering approval', { exact: true })).toBeVisible();
+  await nav.getByRole('button', { name: 'Presentation' }).click();
+  const deck = page.getByRole('region', { name: 'Veev submission presentation' });
+  await expect(deck).toContainText('Slide 1 of 5');
+  await deck.getByRole('button', { name: 'Next slide' }).click();
+  await expect(deck).toContainText('Same leak rates, two next steps');
+  await page.keyboard.press('ArrowRight');
+  await expect(deck).toContainText('Keep, connect, replace and KPIs');
+  await page.keyboard.press('ArrowRight');
+  await expect(deck).toContainText('Deploying in a live organization');
+  await page.keyboard.press('ArrowRight');
+  await expect(deck).toContainText('How I used AI');
+  await expect(deck.getByRole('button', { name: 'Next slide' })).toBeDisabled();
+  await deck.getByRole('button', { name: 'Open walkthrough' }).click();
+  await expect(page.getByRole('region', { name: 'Guided walkthrough' })).toBeVisible();
 });
