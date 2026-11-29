@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: panel-review-demo
+    runtime: node
+    plan: free
+    buildCommand: npm ci --prefix server --include=dev && npm ci --prefix web --include=dev && npm run build
+    startCommand: npm --prefix server exec -- tsx server/src/hosted.ts
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: DEMO_PASSCODE
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
