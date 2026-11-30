@@ -377,3 +377,19 @@ test('trace one complaint: a short answer for the clean trace, the conflict and 
     await setCase('missing-drawing', false);
   }
 });
+
+test('greetings and unclear input stay in chat without evidence warnings', async ({ page }) => {
+  await openScenario(page, 'balanced-crews');
+  await ask(page, 'Good morning');
+  const replies = page.getByTestId('ask-conversation-reply');
+  await expect(replies.last()).toHaveAttribute('data-kind', 'greeting');
+  await expect(replies.last()).toContainText('Good morning!');
+  await ask(page, 'banana pizza');
+  await expect(replies.last()).toHaveAttribute('data-kind', 'clarification');
+  await expect(page.getByTestId('ask-support')).toHaveCount(0);
+  await expect(page.getByTestId('ask-view-evidence')).toHaveCount(0);
+  await expect(page.getByTestId('ask-start-action')).toHaveCount(0);
+  await page.getByTestId('ask-suggest-0').click();
+  await expect(page.getByTestId('ask-answer')).toBeVisible();
+  await expect(page.getByTestId('ask-view-evidence')).toBeVisible();
+});

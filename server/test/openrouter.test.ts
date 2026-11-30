@@ -59,6 +59,7 @@ describe('OpenRouter provider', () => {
     expect(second.filter((m: any) => m.role === 'tool').map((m: any) => m.tool_call_id)).toEqual(['call_1', 'call_2']);
     expect(second.find((m: any) => m.role === 'assistant').tool_calls).toHaveLength(2);
 
+    if ('kind' in a) throw new Error('Expected an evidence answer');
     expect(a.toolCalls.map((t) => t.name)).toEqual(['get_decision_checks', 'get_crew_breakdown']);
     expect(a.citationCheck).toEqual({ status: 'passed', checked: 2, unresolved: [] });
     expect(a.model).toBe('anthropic/claude-haiku-5.5');

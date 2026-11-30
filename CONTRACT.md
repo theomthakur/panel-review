@@ -165,7 +165,9 @@ Never phrase a finding as a judgment of a crew.
 |---|---|---|---|
 | GET | `/api/ask/status` | `AskStatus` | Says whether a model is configured. The identity is always simulated |
 | GET | `/api/scenarios/:id/analytics` | `LinkCoverage` | Every complaint's evidence chain counted by step and link status: missing build links, missing or inferred revision links, example IDs. Read-only |
-| POST | `/api/scenarios/:id/ask` | `AskAnswer` | Body `{ question, history? }`: question 1–500 chars; `history` is at most 6 earlier `{question, answer}` turns of this scenario's chat (answer = the earlier `renderedAnswer`, ≤ 4000 chars). History is context only: citations must come from records the tools return for this question, so a record named only in history is reported as unresolved. `followUp` is true when history was sent. 403 for a user who isn't a listed PM, 503 `model_unavailable` without credentials, 502/429 on model API errors. Audited as `ask_investigation` in read-only mode |
+| POST | `/api/scenarios/:id/ask` | `AskReply` | Body `{ question, history? }`: question 1–500 chars; `history` is at most 6 earlier `{question, answer}` turns of this scenario's chat (answer = the earlier `renderedAnswer`, ≤ 4000 chars). History is context only: citations must come from records the tools return for this question, so a record named only in history is reported as unresolved. `followUp` is true when history was sent. 403 for a user who isn't a listed PM, 503 `model_unavailable` without credentials, 502/429 on model API errors. Audited as `ask_investigation` in read-only mode |
+
+An evidence reply is an `AskAnswer`. Greetings, clarification and access-boundary replies return only `kind` and `renderedAnswer`. They carry no citations or action buttons. Common short messages are handled before a model call; model-assisted clarification or refusal uses server-owned reply text.
 
 **What the model can call** (all read-only): `get_decision_checks`, `get_crew_breakdown`, `search_complaints`, and `get_complaint_evidence`.
 - **Scope:** the scenario comes from the URL, never from tool input.
