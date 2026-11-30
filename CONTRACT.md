@@ -1,6 +1,6 @@
 # API contract: Veev leak-investigation demo
 
-The source of truth for types is `shared/contract.ts`. This file covers endpoints, rules and the exact synthetic data. All data is synthetic. The design it implements is the Veev take-home submission (not included in this repository) (§4–§7, §15). Call the data layer the "master data layer (MDL)", never "Veev One".
+The source of truth for types is `shared/contract.ts`. This file covers endpoints, rules and the exact synthetic data. All data is synthetic. The design it implements is the Veev take-home submission, which is not included in this repository. Call the data layer the "master data layer (MDL)", never "Veev One".
 
 ## Runtime
 
