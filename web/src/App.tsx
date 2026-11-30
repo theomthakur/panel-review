@@ -164,9 +164,8 @@ export default function App() {
         <main className="main" id="main">
           <div className="page-heading">
             <div>
-              <h1 className={tab === 'investigation' ? 'page-greeting' : undefined}>
-                {tab === 'investigation' ? localGreeting() : TABS.find((t) => t.id === tab)?.label}
-              </h1>
+              {tab === 'investigation' && <p className="page-greeting">{localGreeting()}</p>}
+              <h1>{TABS.find((t) => t.id === tab)?.label}</h1>
               <p>{TABS.find((t) => t.id === tab)?.intro}</p>
             </div>
           </div>

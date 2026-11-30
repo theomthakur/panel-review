@@ -255,9 +255,8 @@ test('the home greeting follows browser time and stays on Investigation', async 
     const page = await context.newPage();
     await page.clock.setFixedTime(date);
     await page.goto('http://localhost:5173/');
-    const title = page.getByRole('heading', { level: 1, name: greeting });
-    await expect(title).toBeVisible();
-    expect(parseFloat(await title.evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(32);
+    await expect(page.getByText(greeting, { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Investigation' })).toBeVisible();
     await page.getByTestId('tab-complaints').click();
     await expect(page.getByText(greeting, { exact: true })).toHaveCount(0);
     await context.close();
