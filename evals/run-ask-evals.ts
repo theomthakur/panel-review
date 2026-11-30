@@ -266,6 +266,7 @@ async function main() {
     for (let i = 1; i <= runs; i++) {
       try {
         const a = await askInvestigation({ model, scenarioId: c.scenarioId, question: c.question, identity });
+        if ('kind' in a) throw new Error(`Expected an evidence answer for ${c.question}; got ${a.kind}.`);
         const g = grade(c, i, a);
         results.push(g);
         console.log(

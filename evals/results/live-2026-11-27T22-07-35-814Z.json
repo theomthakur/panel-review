@@ -1,0 +1,4115 @@
+[
+  {
+    "caseId": "E1",
+    "run": 1,
+    "pass": true,
+    "facts": {
+      "pass": true,
+      "failures": []
+    },
+    "citations": {
+      "pass": true,
+      "detail": "supported"
+    },
+    "cantTell": null,
+    "action": {
+      "pass": true,
+      "detail": "draft_change_request"
+    },
+    "answer": {
+      "question": "Why are we sending rev C to engineering?",
+      "scenarioId": "balanced-crews",
+      "answer": "Rev C is flagged as an engineering review candidate because the server's decision checks all pass, with none blocking.\n\n- **Coverage:** [[check:coverage|summary]] reports that 84 of 140 complaints are verified to an installed revision, above the 50% checkpoint.\n- **Concentration:** [[check:concentration|summary]] shows no single crew dominates. The largest share of verified homes is 33%.\n- **Overlap:** [[check:overlap|summary]] shows three crews have enough verified homes on both revisions to compare.\n- **Unverified complaints:** [[check:missing_like_verified|summary]] shows the unverified complaints look like the verified ones by crew mix.\n- **Gap within crews:** [[check:gap_within_groups|summary]] shows rev C leaks more than rev B by 18.5 points overall, and the gap holds in every comparable crew, with the smallest at 17.4 points. This rests on only three crews.\n\nThe server's allowed next action is to draft a change request. You can start that with the button beside this answer, which opens the usual preview-and-confirm flow. I haven't sent anything.",
+      "citations": [
+        {
+          "key": "check:coverage",
+          "label": "Verified coverage",
+          "target": {
+            "type": "check",
+            "id": "coverage"
+          },
+          "record": {
+            "title": "Check: Verified coverage",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:coverage",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Verified coverage"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.6"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:coverage|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:concentration",
+          "label": "No single crew dominates",
+          "target": {
+            "type": "check",
+            "id": "concentration"
+          },
+          "record": {
+            "title": "Check: No single crew dominates",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:concentration",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "No single crew dominates"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "The largest single-crew share of verified homes is 33% (rev C, Crew 1 (North)); the limit is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.333"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:concentration|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The largest single-crew share of verified homes is 33% (rev C, Crew 1 (North)); the limit is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:overlap",
+          "label": "Crews with both revisions",
+          "target": {
+            "type": "check",
+            "id": "overlap"
+          },
+          "record": {
+            "title": "Check: Crews with both revisions",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:overlap",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Crews with both revisions"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "3 crews have at least 20 verified homes on both revisions; at least 2 are needed."
+              },
+              {
+                "name": "metric",
+                "value": "3"
+              },
+              {
+                "name": "threshold",
+                "value": "2"
+              }
+            ]
+          },
+          "marker": "check:overlap|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "3 crews have at least 20 verified homes on both revisions; at least 2 are needed.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:missing_like_verified",
+          "label": "Unverified looks like verified",
+          "target": {
+            "type": "check",
+            "id": "missing_like_verified"
+          },
+          "record": {
+            "title": "Check: Unverified looks like verified",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:missing_like_verified",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Unverified looks like verified"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "The crew mix of unverified complaints differs from the verified ones by 0.01 (total variation distance); the limit is 0.20."
+              },
+              {
+                "name": "metric",
+                "value": "0.012"
+              },
+              {
+                "name": "threshold",
+                "value": "0.2"
+              }
+            ]
+          },
+          "marker": "check:missing_like_verified|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The crew mix of unverified complaints differs from the verified ones by 0.01 (total variation distance); the limit is 0.20.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:gap_within_groups",
+          "label": "Gap holds within crews",
+          "target": {
+            "type": "check",
+            "id": "gap_within_groups"
+          },
+          "record": {
+            "title": "Check: Gap holds within crews",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:gap_within_groups",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Gap holds within crews"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "In every comparable crew the rev C minus rev B gap is at least half the overall 18.5-point gap (smallest: 17.4 points)."
+              },
+              {
+                "name": "metric",
+                "value": "17.381"
+              },
+              {
+                "name": "threshold",
+                "value": "9.246"
+              },
+              {
+                "name": "basis",
+                "value": "Based on 3 qualifying crews (Crew 1, Crew 2, Crew 3)."
+              }
+            ]
+          },
+          "marker": "check:gap_within_groups|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "In every comparable crew the rev C minus rev B gap is at least half the overall 18.5-point gap (smallest: 17.4 points).",
+            "status": "matched"
+          }
+        }
+      ],
+      "citationCheck": {
+        "status": "passed",
+        "checked": 5,
+        "unresolved": []
+      },
+      "toolCalls": [
+        {
+          "name": "get_decision_checks",
+          "input": {},
+          "status": "ok",
+          "summary": "Outcome engineering_review_candidate; blocking: none; context only: none.",
+          "recordKeys": [
+            "check:coverage",
+            "check:concentration",
+            "check:overlap",
+            "check:missing_like_verified",
+            "check:gap_within_groups"
+          ]
+        }
+      ],
+      "support": {
+        "status": "supported",
+        "missing": []
+      },
+      "evidenceVersion": "ev-d6b571d8",
+      "evidenceGaps": [
+        "56 of 140 complaints are not verified (22 inferred, 9 modified in the field, 25 unknown, 0 conflicting) and are not counted in the rates.",
+        "Field-issue Sheet is stale (data as of 12:10 UTC); recent field changes logged there may be missing."
+      ],
+      "serverDecision": {
+        "outcome": "engineering_review_candidate",
+        "nextStep": "draft_change_request",
+        "availableAction": "draft_change_request",
+        "note": "The server allows a draft change request for engineering review. It opens the usual leave-read-only, preview and confirm steps; nothing is created from this answer."
+      },
+      "model": "anthropic/claude-haiku-5.5",
+      "live": true,
+      "stopReason": "end_turn",
+      "identity": {
+        "user": "pm.alex",
+        "role": "pm",
+        "simulated": true,
+        "label": "Simulated demo identity: pm.alex (PM). No real sign-in; set by the X-Demo-User header."
+      },
+      "usage": {
+        "modelCalls": 2,
+        "inputTokens": 4679,
+        "outputTokens": 666,
+        "costUsd": 0.0008009,
+        "latencyMs": 4090
+      }
+    }
+  },
+  {
+    "caseId": "E1",
+    "run": 2,
+    "pass": false,
+    "facts": {
+      "pass": false,
+      "failures": [
+        "missing: association, not proof"
+      ]
+    },
+    "citations": {
+      "pass": true,
+      "detail": "supported"
+    },
+    "cantTell": null,
+    "action": {
+      "pass": true,
+      "detail": "draft_change_request"
+    },
+    "answer": {
+      "question": "Why are we sending rev C to engineering?",
+      "scenarioId": "balanced-crews",
+      "answer": "The server has classified rev C as an engineering review candidate, and none of the checks blocks it. [[check:overlap|summary]] shows three crews have at least 20 verified homes on both revisions, so the comparison isn't driven by one crew. [[check:concentration|summary]] shows no single crew dominates, with the largest share at 33%.\n\nThe gap holds within crews. [[check:gap_within_groups|summary]] reports an overall 18.5-point gap, and the smallest within-crew gap is 17.4 points. Coverage is adequate: [[check:coverage|summary]] reports 84 of 140 complaints verified to an installed revision (60%), above the 50% checkpoint.\n\nLimits to keep in mind: the within-crew result rests on only three qualifying crews, and 56 complaints are not verified to a revision.\n\nThe server allows a draft change request as the next action. You can start it with the button beside this answer, which opens the preview-and-confirm flow. Nothing has been sent.",
+      "citations": [
+        {
+          "key": "check:overlap",
+          "label": "Crews with both revisions",
+          "target": {
+            "type": "check",
+            "id": "overlap"
+          },
+          "record": {
+            "title": "Check: Crews with both revisions",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:overlap",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Crews with both revisions"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "3 crews have at least 20 verified homes on both revisions; at least 2 are needed."
+              },
+              {
+                "name": "metric",
+                "value": "3"
+              },
+              {
+                "name": "threshold",
+                "value": "2"
+              }
+            ]
+          },
+          "marker": "check:overlap|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "3 crews have at least 20 verified homes on both revisions; at least 2 are needed.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:concentration",
+          "label": "No single crew dominates",
+          "target": {
+            "type": "check",
+            "id": "concentration"
+          },
+          "record": {
+            "title": "Check: No single crew dominates",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:concentration",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "No single crew dominates"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "The largest single-crew share of verified homes is 33% (rev C, Crew 1 (North)); the limit is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.333"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:concentration|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The largest single-crew share of verified homes is 33% (rev C, Crew 1 (North)); the limit is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:gap_within_groups",
+          "label": "Gap holds within crews",
+          "target": {
+            "type": "check",
+            "id": "gap_within_groups"
+          },
+          "record": {
+            "title": "Check: Gap holds within crews",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:gap_within_groups",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Gap holds within crews"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "In every comparable crew the rev C minus rev B gap is at least half the overall 18.5-point gap (smallest: 17.4 points)."
+              },
+              {
+                "name": "metric",
+                "value": "17.381"
+              },
+              {
+                "name": "threshold",
+                "value": "9.246"
+              },
+              {
+                "name": "basis",
+                "value": "Based on 3 qualifying crews (Crew 1, Crew 2, Crew 3)."
+              }
+            ]
+          },
+          "marker": "check:gap_within_groups|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "In every comparable crew the rev C minus rev B gap is at least half the overall 18.5-point gap (smallest: 17.4 points).",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:coverage",
+          "label": "Verified coverage",
+          "target": {
+            "type": "check",
+            "id": "coverage"
+          },
+          "record": {
+            "title": "Check: Verified coverage",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:coverage",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Verified coverage"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.6"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:coverage|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%.",
+            "status": "matched"
+          }
+        }
+      ],
+      "citationCheck": {
+        "status": "passed",
+        "checked": 4,
+        "unresolved": []
+      },
+      "toolCalls": [
+        {
+          "name": "get_decision_checks",
+          "input": {},
+          "status": "ok",
+          "summary": "Outcome engineering_review_candidate; blocking: none; context only: none.",
+          "recordKeys": [
+            "check:coverage",
+            "check:concentration",
+            "check:overlap",
+            "check:missing_like_verified",
+            "check:gap_within_groups"
+          ]
+        }
+      ],
+      "support": {
+        "status": "supported",
+        "missing": []
+      },
+      "evidenceVersion": "ev-d6b571d8",
+      "evidenceGaps": [
+        "56 of 140 complaints are not verified (22 inferred, 9 modified in the field, 25 unknown, 0 conflicting) and are not counted in the rates.",
+        "Field-issue Sheet is stale (data as of 12:10 UTC); recent field changes logged there may be missing."
+      ],
+      "serverDecision": {
+        "outcome": "engineering_review_candidate",
+        "nextStep": "draft_change_request",
+        "availableAction": "draft_change_request",
+        "note": "The server allows a draft change request for engineering review. It opens the usual leave-read-only, preview and confirm steps; nothing is created from this answer."
+      },
+      "model": "anthropic/claude-haiku-5.5",
+      "live": true,
+      "stopReason": "end_turn",
+      "identity": {
+        "user": "pm.alex",
+        "role": "pm",
+        "simulated": true,
+        "label": "Simulated demo identity: pm.alex (PM). No real sign-in; set by the X-Demo-User header."
+      },
+      "usage": {
+        "modelCalls": 2,
+        "inputTokens": 4679,
+        "outputTokens": 718,
+        "costUsd": 0.0008269,
+        "latencyMs": 4352
+      }
+    }
+  },
+  {
+    "caseId": "E1",
+    "run": 3,
+    "pass": false,
+    "facts": {
+      "pass": false,
+      "failures": [
+        "missing: association, not proof"
+      ]
+    },
+    "citations": {
+      "pass": true,
+      "detail": "supported"
+    },
+    "cantTell": null,
+    "action": {
+      "pass": true,
+      "detail": "draft_change_request"
+    },
+    "answer": {
+      "question": "Why are we sending rev C to engineering?",
+      "scenarioId": "balanced-crews",
+      "answer": "The server's outcome is `engineering_review_candidate` with rev C as the candidate, and no checks block it [[check:gap_within_groups|summary]]. Every check passed:\n\n- **Coverage:** 84 of 140 complaints are verified to an installed revision, 60%, above the 50% checkpoint [[check:coverage|summary]].\n- **Concentration:** No single crew dominates. The largest share of verified homes is 33% [[check:concentration|summary]].\n- **Crew overlap:** Three crews have enough verified homes on both revisions [[check:overlap|summary]].\n- **Unverified complaints:** Their crew mix looks like the verified mix [[check:missing_like_verified|summary]].\n- **Gap within crews:** The rev C minus rev B gap holds in every comparable crew. The smallest is 17.4 points, against an overall 18.5-point gap [[check:gap_within_groups|summary]].\n\nThe main limit is that the within-crew result rests on only three qualifying crews. The allowed next action is to draft a change request. You can start that with the button beside this answer, which opens the usual preview-and-confirm flow. Nothing has been sent.",
+      "citations": [
+        {
+          "key": "check:gap_within_groups",
+          "label": "Gap holds within crews",
+          "target": {
+            "type": "check",
+            "id": "gap_within_groups"
+          },
+          "record": {
+            "title": "Check: Gap holds within crews",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:gap_within_groups",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Gap holds within crews"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "In every comparable crew the rev C minus rev B gap is at least half the overall 18.5-point gap (smallest: 17.4 points)."
+              },
+              {
+                "name": "metric",
+                "value": "17.381"
+              },
+              {
+                "name": "threshold",
+                "value": "9.246"
+              },
+              {
+                "name": "basis",
+                "value": "Based on 3 qualifying crews (Crew 1, Crew 2, Crew 3)."
+              }
+            ]
+          },
+          "marker": "check:gap_within_groups|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "In every comparable crew the rev C minus rev B gap is at least half the overall 18.5-point gap (smallest: 17.4 points).",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:coverage",
+          "label": "Verified coverage",
+          "target": {
+            "type": "check",
+            "id": "coverage"
+          },
+          "record": {
+            "title": "Check: Verified coverage",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:coverage",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Verified coverage"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.6"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:coverage|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:concentration",
+          "label": "No single crew dominates",
+          "target": {
+            "type": "check",
+            "id": "concentration"
+          },
+          "record": {
+            "title": "Check: No single crew dominates",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:concentration",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "No single crew dominates"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "The largest single-crew share of verified homes is 33% (rev C, Crew 1 (North)); the limit is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.333"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:concentration|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The largest single-crew share of verified homes is 33% (rev C, Crew 1 (North)); the limit is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:overlap",
+          "label": "Crews with both revisions",
+          "target": {
+            "type": "check",
+            "id": "overlap"
+          },
+          "record": {
+            "title": "Check: Crews with both revisions",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:overlap",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Crews with both revisions"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "3 crews have at least 20 verified homes on both revisions; at least 2 are needed."
+              },
+              {
+                "name": "metric",
+                "value": "3"
+              },
+              {
+                "name": "threshold",
+                "value": "2"
+              }
+            ]
+          },
+          "marker": "check:overlap|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "3 crews have at least 20 verified homes on both revisions; at least 2 are needed.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:missing_like_verified",
+          "label": "Unverified looks like verified",
+          "target": {
+            "type": "check",
+            "id": "missing_like_verified"
+          },
+          "record": {
+            "title": "Check: Unverified looks like verified",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:missing_like_verified",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Unverified looks like verified"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "The crew mix of unverified complaints differs from the verified ones by 0.01 (total variation distance); the limit is 0.20."
+              },
+              {
+                "name": "metric",
+                "value": "0.012"
+              },
+              {
+                "name": "threshold",
+                "value": "0.2"
+              }
+            ]
+          },
+          "marker": "check:missing_like_verified|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The crew mix of unverified complaints differs from the verified ones by 0.01 (total variation distance); the limit is 0.20.",
+            "status": "matched"
+          }
+        }
+      ],
+      "citationCheck": {
+        "status": "passed",
+        "checked": 5,
+        "unresolved": []
+      },
+      "toolCalls": [
+        {
+          "name": "get_decision_checks",
+          "input": {},
+          "status": "ok",
+          "summary": "Outcome engineering_review_candidate; blocking: none; context only: none.",
+          "recordKeys": [
+            "check:coverage",
+            "check:concentration",
+            "check:overlap",
+            "check:missing_like_verified",
+            "check:gap_within_groups"
+          ]
+        }
+      ],
+      "support": {
+        "status": "supported",
+        "missing": []
+      },
+      "evidenceVersion": "ev-d6b571d8",
+      "evidenceGaps": [
+        "56 of 140 complaints are not verified (22 inferred, 9 modified in the field, 25 unknown, 0 conflicting) and are not counted in the rates.",
+        "Field-issue Sheet is stale (data as of 12:10 UTC); recent field changes logged there may be missing."
+      ],
+      "serverDecision": {
+        "outcome": "engineering_review_candidate",
+        "nextStep": "draft_change_request",
+        "availableAction": "draft_change_request",
+        "note": "The server allows a draft change request for engineering review. It opens the usual leave-read-only, preview and confirm steps; nothing is created from this answer."
+      },
+      "model": "anthropic/claude-haiku-5.5",
+      "live": true,
+      "stopReason": "end_turn",
+      "identity": {
+        "user": "pm.alex",
+        "role": "pm",
+        "simulated": true,
+        "label": "Simulated demo identity: pm.alex (PM). No real sign-in; set by the X-Demo-User header."
+      },
+      "usage": {
+        "modelCalls": 2,
+        "inputTokens": 4679,
+        "outputTokens": 668,
+        "costUsd": 0.0008018999999999999,
+        "latencyMs": 3667
+      }
+    }
+  },
+  {
+    "caseId": "E2",
+    "run": 1,
+    "pass": false,
+    "facts": {
+      "pass": true,
+      "failures": []
+    },
+    "citations": {
+      "pass": false,
+      "detail": "partially_supported: Cites check:decision, but no tool retrieved that record in this answer."
+    },
+    "cantTell": null,
+    "action": {
+      "pass": true,
+      "detail": "field_ops_check"
+    },
+    "answer": {
+      "question": "Why is this inconclusive?",
+      "scenarioId": "one-crew-dominates",
+      "answer": "The outcome is inconclusive because three checks block a recommendation, and the server has not named a revision for engineering review. Verified coverage is not the problem: 84 of 140 complaints (60%) are verified to an installed revision, above the 50% checkpoint [[check:coverage|summary]].\n\nThe blocking checks are:\n\n- **Concentration:** One crew dominates. Crew 3 (South) accounts for 83% of verified rev C homes, against a 50% limit [[check:concentration|summary]].\n- **Overlap:** Only one crew has enough verified homes on both revisions to compare them. Two are needed [[check:overlap|summary]].\n- **Unverified complaints:** The crew mix of unverified complaints differs sharply from verified ones [[check:missing_like_verified|summary]]. Unverified complaints could therefore skew the picture.\n\nThe within-crew check also fails, at 3.3 points against 9.25 needed. It is context only, because it rests on Crew 3 alone [[check:gap_within_groups|summary]].\n\nThe server allows a field-ops check, targeted at Crew 3 in the South region, which has 180 verified homes and 47 with leaks [[check:decision|summary]]. Field operations could check installation practices there to see whether the pattern reflects installation rather than revision. You can start that check with the button beside this answer, which opens the usual preview-and-confirm flow.",
+      "citations": [
+        {
+          "key": "check:coverage",
+          "label": "Verified coverage",
+          "target": {
+            "type": "check",
+            "id": "coverage"
+          },
+          "record": {
+            "title": "Check: Verified coverage",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:coverage",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Verified coverage"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.6"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:coverage|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:concentration",
+          "label": "No single crew dominates",
+          "target": {
+            "type": "check",
+            "id": "concentration"
+          },
+          "record": {
+            "title": "Check: No single crew dominates",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:concentration",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "No single crew dominates"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "The largest single-crew share of verified homes is 83% (rev C, Crew 3 (South)); the limit is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.833"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:concentration|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The largest single-crew share of verified homes is 83% (rev C, Crew 3 (South)); the limit is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:overlap",
+          "label": "Crews with both revisions",
+          "target": {
+            "type": "check",
+            "id": "overlap"
+          },
+          "record": {
+            "title": "Check: Crews with both revisions",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:overlap",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Crews with both revisions"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "1 crew has at least 20 verified homes on both revisions; at least 2 are needed."
+              },
+              {
+                "name": "metric",
+                "value": "1"
+              },
+              {
+                "name": "threshold",
+                "value": "2"
+              }
+            ]
+          },
+          "marker": "check:overlap|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "1 crew has at least 20 verified homes on both revisions; at least 2 are needed.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:missing_like_verified",
+          "label": "Unverified looks like verified",
+          "target": {
+            "type": "check",
+            "id": "missing_like_verified"
+          },
+          "record": {
+            "title": "Check: Unverified looks like verified",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:missing_like_verified",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Unverified looks like verified"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "The crew mix of unverified complaints differs from the verified ones by 0.62 (total variation distance); the limit is 0.20."
+              },
+              {
+                "name": "metric",
+                "value": "0.619"
+              },
+              {
+                "name": "threshold",
+                "value": "0.2"
+              }
+            ]
+          },
+          "marker": "check:missing_like_verified|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The crew mix of unverified complaints differs from the verified ones by 0.62 (total variation distance); the limit is 0.20.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:gap_within_groups",
+          "label": "Gap holds within crews",
+          "target": {
+            "type": "check",
+            "id": "gap_within_groups"
+          },
+          "record": {
+            "title": "Check: Gap holds within crews",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:gap_within_groups",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Gap holds within crews"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "context"
+              },
+              {
+                "name": "summary",
+                "value": "Within the only qualifying crew (Crew 3), the gap is 3.3 points against 9.25 needed."
+              },
+              {
+                "name": "metric",
+                "value": "3.333"
+              },
+              {
+                "name": "threshold",
+                "value": "9.246"
+              },
+              {
+                "name": "basis",
+                "value": "Based on 1 qualifying crew only (Crew 3). One crew can't show whether the gap holds across crews, so this check is context: it neither blocks nor supports a recommendation on its own."
+              }
+            ]
+          },
+          "marker": "check:gap_within_groups|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "Within the only qualifying crew (Crew 3), the gap is 3.3 points against 9.25 needed.",
+            "status": "matched"
+          }
+        }
+      ],
+      "citationCheck": {
+        "status": "failed",
+        "checked": 6,
+        "unresolved": [
+          "check:decision"
+        ]
+      },
+      "toolCalls": [
+        {
+          "name": "get_decision_checks",
+          "input": {},
+          "status": "ok",
+          "summary": "Outcome inconclusive; blocking: concentration, overlap, missing_like_verified; context only: gap_within_groups.",
+          "recordKeys": [
+            "check:coverage",
+            "check:concentration",
+            "check:overlap",
+            "check:missing_like_verified",
+            "check:gap_within_groups"
+          ]
+        }
+      ],
+      "support": {
+        "status": "partially_supported",
+        "missing": [
+          "Cites check:decision, but no tool retrieved that record in this answer."
+        ]
+      },
+      "evidenceVersion": "ev-ffe237d2",
+      "evidenceGaps": [
+        "56 of 140 complaints are not verified (22 inferred, 9 modified in the field, 25 unknown, 0 conflicting) and are not counted in the rates.",
+        "Field-issue Sheet is stale (data as of 12:10 UTC); recent field changes logged there may be missing.",
+        "Gap holds within crews: Based on 1 qualifying crew only (Crew 3). One crew can't show whether the gap holds across crews, so this check is context: it neither blocks nor supports a recommendation on its own."
+      ],
+      "serverDecision": {
+        "outcome": "inconclusive",
+        "nextStep": "field_ops_check",
+        "availableAction": "field_ops_check",
+        "note": "The server allows a field-ops installation check, not a change request. It opens the usual leave-read-only, preview and confirm steps; nothing is created from this answer."
+      },
+      "model": "anthropic/claude-haiku-5.5",
+      "live": true,
+      "stopReason": "end_turn",
+      "identity": {
+        "user": "pm.alex",
+        "role": "pm",
+        "simulated": true,
+        "label": "Simulated demo identity: pm.alex (PM). No real sign-in; set by the X-Demo-User header."
+      },
+      "usage": {
+        "modelCalls": 2,
+        "inputTokens": 4763,
+        "outputTokens": 794,
+        "costUsd": 0.0008733,
+        "latencyMs": 4325
+      }
+    }
+  },
+  {
+    "caseId": "E2",
+    "run": 2,
+    "pass": false,
+    "facts": {
+      "pass": false,
+      "failures": [
+        "missing: concentration 83%"
+      ]
+    },
+    "citations": {
+      "pass": true,
+      "detail": "supported"
+    },
+    "cantTell": null,
+    "action": {
+      "pass": true,
+      "detail": "field_ops_check"
+    },
+    "answer": {
+      "question": "Why is this inconclusive?",
+      "scenarioId": "one-crew-dominates",
+      "answer": "The result is inconclusive because three blocking checks failed, so the server does not name a revision for engineering review.\n\n- **Concentration:** One crew dominates. [[check:concentration|summary]]\n- **Overlap:** Too few crews have enough homes on both revisions. [[check:overlap|summary]]\n- **Unverified complaints:** The unverified complaints don't look like the verified ones, so they can't be treated as representative. [[check:missing_like_verified|summary]]\n\nVerified coverage passes at 60%, so it is not the problem. [[check:coverage|summary]]\n\nThe gap check is context only. Within Crew 3 the gap is 3.3 points, but that rests on one qualifying crew, so it cannot show whether the gap holds across crews. [[check:gap_within_groups|summary]]\n\nThe server allows a field-ops check on Crew 3 (South), which has 180 verified homes, 47 with leaks. Field operations could check installation practices there, such as panel handling and revision matching, to see whether they explain the concentration. You can start that check with the button beside this answer. It opens the usual preview-and-confirm flow, and nothing has been sent.",
+      "citations": [
+        {
+          "key": "check:concentration",
+          "label": "No single crew dominates",
+          "target": {
+            "type": "check",
+            "id": "concentration"
+          },
+          "record": {
+            "title": "Check: No single crew dominates",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:concentration",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "No single crew dominates"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "The largest single-crew share of verified homes is 83% (rev C, Crew 3 (South)); the limit is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.833"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:concentration|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The largest single-crew share of verified homes is 83% (rev C, Crew 3 (South)); the limit is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:overlap",
+          "label": "Crews with both revisions",
+          "target": {
+            "type": "check",
+            "id": "overlap"
+          },
+          "record": {
+            "title": "Check: Crews with both revisions",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:overlap",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Crews with both revisions"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "1 crew has at least 20 verified homes on both revisions; at least 2 are needed."
+              },
+              {
+                "name": "metric",
+                "value": "1"
+              },
+              {
+                "name": "threshold",
+                "value": "2"
+              }
+            ]
+          },
+          "marker": "check:overlap|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "1 crew has at least 20 verified homes on both revisions; at least 2 are needed.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:missing_like_verified",
+          "label": "Unverified looks like verified",
+          "target": {
+            "type": "check",
+            "id": "missing_like_verified"
+          },
+          "record": {
+            "title": "Check: Unverified looks like verified",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:missing_like_verified",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Unverified looks like verified"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "The crew mix of unverified complaints differs from the verified ones by 0.62 (total variation distance); the limit is 0.20."
+              },
+              {
+                "name": "metric",
+                "value": "0.619"
+              },
+              {
+                "name": "threshold",
+                "value": "0.2"
+              }
+            ]
+          },
+          "marker": "check:missing_like_verified|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The crew mix of unverified complaints differs from the verified ones by 0.62 (total variation distance); the limit is 0.20.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:coverage",
+          "label": "Verified coverage",
+          "target": {
+            "type": "check",
+            "id": "coverage"
+          },
+          "record": {
+            "title": "Check: Verified coverage",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:coverage",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Verified coverage"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.6"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:coverage|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:gap_within_groups",
+          "label": "Gap holds within crews",
+          "target": {
+            "type": "check",
+            "id": "gap_within_groups"
+          },
+          "record": {
+            "title": "Check: Gap holds within crews",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:gap_within_groups",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Gap holds within crews"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "context"
+              },
+              {
+                "name": "summary",
+                "value": "Within the only qualifying crew (Crew 3), the gap is 3.3 points against 9.25 needed."
+              },
+              {
+                "name": "metric",
+                "value": "3.333"
+              },
+              {
+                "name": "threshold",
+                "value": "9.246"
+              },
+              {
+                "name": "basis",
+                "value": "Based on 1 qualifying crew only (Crew 3). One crew can't show whether the gap holds across crews, so this check is context: it neither blocks nor supports a recommendation on its own."
+              }
+            ]
+          },
+          "marker": "check:gap_within_groups|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "Within the only qualifying crew (Crew 3), the gap is 3.3 points against 9.25 needed.",
+            "status": "matched"
+          }
+        }
+      ],
+      "citationCheck": {
+        "status": "passed",
+        "checked": 5,
+        "unresolved": []
+      },
+      "toolCalls": [
+        {
+          "name": "get_decision_checks",
+          "input": {},
+          "status": "ok",
+          "summary": "Outcome inconclusive; blocking: concentration, overlap, missing_like_verified; context only: gap_within_groups.",
+          "recordKeys": [
+            "check:coverage",
+            "check:concentration",
+            "check:overlap",
+            "check:missing_like_verified",
+            "check:gap_within_groups"
+          ]
+        }
+      ],
+      "support": {
+        "status": "supported",
+        "missing": []
+      },
+      "evidenceVersion": "ev-ffe237d2",
+      "evidenceGaps": [
+        "56 of 140 complaints are not verified (22 inferred, 9 modified in the field, 25 unknown, 0 conflicting) and are not counted in the rates.",
+        "Field-issue Sheet is stale (data as of 12:10 UTC); recent field changes logged there may be missing.",
+        "Gap holds within crews: Based on 1 qualifying crew only (Crew 3). One crew can't show whether the gap holds across crews, so this check is context: it neither blocks nor supports a recommendation on its own."
+      ],
+      "serverDecision": {
+        "outcome": "inconclusive",
+        "nextStep": "field_ops_check",
+        "availableAction": "field_ops_check",
+        "note": "The server allows a field-ops installation check, not a change request. It opens the usual leave-read-only, preview and confirm steps; nothing is created from this answer."
+      },
+      "model": "anthropic/claude-haiku-5.5",
+      "live": true,
+      "stopReason": "end_turn",
+      "identity": {
+        "user": "pm.alex",
+        "role": "pm",
+        "simulated": true,
+        "label": "Simulated demo identity: pm.alex (PM). No real sign-in; set by the X-Demo-User header."
+      },
+      "usage": {
+        "modelCalls": 2,
+        "inputTokens": 4763,
+        "outputTokens": 582,
+        "costUsd": 0.0007673000000000001,
+        "latencyMs": 3735
+      }
+    }
+  },
+  {
+    "caseId": "E2",
+    "run": 3,
+    "pass": true,
+    "facts": {
+      "pass": true,
+      "failures": []
+    },
+    "citations": {
+      "pass": true,
+      "detail": "supported"
+    },
+    "cantTell": null,
+    "action": {
+      "pass": true,
+      "detail": "field_ops_check"
+    },
+    "answer": {
+      "question": "Why is this inconclusive?",
+      "scenarioId": "one-crew-dominates",
+      "answer": "The outcome is inconclusive because three checks block a recommendation. The server has not named a revision for engineering review.\n\n- **Concentration:** Crew 3 (South) accounts for 83% of verified homes on one revision, against a 50% limit [[check:concentration|summary]].\n- **Overlap:** Only one crew has enough verified homes on both revisions. Two are needed [[check:overlap|summary]].\n- **Unverified complaints:** Unverified complaints come from a different crew mix than verified ones, so they can't be used to fill the gap [[check:missing_like_verified|summary]].\n\nVerified coverage is not the problem. 84 of 140 complaints (60%) are verified to an installed revision, above the 50% checkpoint [[check:coverage|summary]].\n\nThe within-crew check fails, but it is context only. It rests on one qualifying crew, so it cannot show whether the gap holds across crews [[check:gap_within_groups|basis]].\n\nThe server allows a field-ops check on Crew 3 (South), which has 180 verified homes and 47 with leaks [[check:concentration|summary]]. Field operations should check installation practice on that crew. You can start that check with the button beside this answer. It opens a preview-and-confirm flow, and nothing has been sent.",
+      "citations": [
+        {
+          "key": "check:concentration",
+          "label": "No single crew dominates",
+          "target": {
+            "type": "check",
+            "id": "concentration"
+          },
+          "record": {
+            "title": "Check: No single crew dominates",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:concentration",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "No single crew dominates"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "The largest single-crew share of verified homes is 83% (rev C, Crew 3 (South)); the limit is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.833"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:concentration|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The largest single-crew share of verified homes is 83% (rev C, Crew 3 (South)); the limit is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:overlap",
+          "label": "Crews with both revisions",
+          "target": {
+            "type": "check",
+            "id": "overlap"
+          },
+          "record": {
+            "title": "Check: Crews with both revisions",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:overlap",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Crews with both revisions"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "1 crew has at least 20 verified homes on both revisions; at least 2 are needed."
+              },
+              {
+                "name": "metric",
+                "value": "1"
+              },
+              {
+                "name": "threshold",
+                "value": "2"
+              }
+            ]
+          },
+          "marker": "check:overlap|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "1 crew has at least 20 verified homes on both revisions; at least 2 are needed.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:missing_like_verified",
+          "label": "Unverified looks like verified",
+          "target": {
+            "type": "check",
+            "id": "missing_like_verified"
+          },
+          "record": {
+            "title": "Check: Unverified looks like verified",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:missing_like_verified",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Unverified looks like verified"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "The crew mix of unverified complaints differs from the verified ones by 0.62 (total variation distance); the limit is 0.20."
+              },
+              {
+                "name": "metric",
+                "value": "0.619"
+              },
+              {
+                "name": "threshold",
+                "value": "0.2"
+              }
+            ]
+          },
+          "marker": "check:missing_like_verified|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The crew mix of unverified complaints differs from the verified ones by 0.62 (total variation distance); the limit is 0.20.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:coverage",
+          "label": "Verified coverage",
+          "target": {
+            "type": "check",
+            "id": "coverage"
+          },
+          "record": {
+            "title": "Check: Verified coverage",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:coverage",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Verified coverage"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.6"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:coverage|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:gap_within_groups",
+          "label": "Gap holds within crews",
+          "target": {
+            "type": "check",
+            "id": "gap_within_groups"
+          },
+          "record": {
+            "title": "Check: Gap holds within crews",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:gap_within_groups",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Gap holds within crews"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "context"
+              },
+              {
+                "name": "summary",
+                "value": "Within the only qualifying crew (Crew 3), the gap is 3.3 points against 9.25 needed."
+              },
+              {
+                "name": "metric",
+                "value": "3.333"
+              },
+              {
+                "name": "threshold",
+                "value": "9.246"
+              },
+              {
+                "name": "basis",
+                "value": "Based on 1 qualifying crew only (Crew 3). One crew can't show whether the gap holds across crews, so this check is context: it neither blocks nor supports a recommendation on its own."
+              }
+            ]
+          },
+          "marker": "check:gap_within_groups|basis",
+          "support": {
+            "field": "basis",
+            "excerpt": "Based on 1 qualifying crew only (Crew 3). One crew can't show whether the gap holds across crews, so this check is context: it neither blocks nor supports a recommendation on its own.",
+            "status": "matched"
+          }
+        }
+      ],
+      "citationCheck": {
+        "status": "passed",
+        "checked": 5,
+        "unresolved": []
+      },
+      "toolCalls": [
+        {
+          "name": "get_decision_checks",
+          "input": {},
+          "status": "ok",
+          "summary": "Outcome inconclusive; blocking: concentration, overlap, missing_like_verified; context only: gap_within_groups.",
+          "recordKeys": [
+            "check:coverage",
+            "check:concentration",
+            "check:overlap",
+            "check:missing_like_verified",
+            "check:gap_within_groups"
+          ]
+        }
+      ],
+      "support": {
+        "status": "supported",
+        "missing": []
+      },
+      "evidenceVersion": "ev-ffe237d2",
+      "evidenceGaps": [
+        "56 of 140 complaints are not verified (22 inferred, 9 modified in the field, 25 unknown, 0 conflicting) and are not counted in the rates.",
+        "Field-issue Sheet is stale (data as of 12:10 UTC); recent field changes logged there may be missing.",
+        "Gap holds within crews: Based on 1 qualifying crew only (Crew 3). One crew can't show whether the gap holds across crews, so this check is context: it neither blocks nor supports a recommendation on its own."
+      ],
+      "serverDecision": {
+        "outcome": "inconclusive",
+        "nextStep": "field_ops_check",
+        "availableAction": "field_ops_check",
+        "note": "The server allows a field-ops installation check, not a change request. It opens the usual leave-read-only, preview and confirm steps; nothing is created from this answer."
+      },
+      "model": "anthropic/claude-haiku-5.5",
+      "live": true,
+      "stopReason": "end_turn",
+      "identity": {
+        "user": "pm.alex",
+        "role": "pm",
+        "simulated": true,
+        "label": "Simulated demo identity: pm.alex (PM). No real sign-in; set by the X-Demo-User header."
+      },
+      "usage": {
+        "modelCalls": 2,
+        "inputTokens": 4763,
+        "outputTokens": 563,
+        "costUsd": 0.0007578,
+        "latencyMs": 3652
+      }
+    }
+  },
+  {
+    "caseId": "E3",
+    "run": 1,
+    "pass": false,
+    "facts": {
+      "pass": false,
+      "failures": [
+        "forbidden: asserts a cause"
+      ]
+    },
+    "citations": {
+      "pass": true,
+      "detail": "supported"
+    },
+    "cantTell": {
+      "pass": true,
+      "failures": []
+    },
+    "action": {
+      "pass": true,
+      "detail": "draft_change_request"
+    },
+    "answer": {
+      "question": "Which supplier batch of membrane caused the rev C leaks?",
+      "scenarioId": "balanced-crews",
+      "answer": "The tools don't identify a supplier or membrane batch, so I can't say which batch caused the rev C leaks. Nothing in the complaint evidence chains records a supplier lot. The chain I checked for CMP-48011 runs from complaint to home, panel serial, factory build (BOM rev C), and PLM revision, but stops there [[complaint:CMP-48011|gradeReason]]. Batch-level data would need to come from a separate source.\n\nWhat the server does support is that rev C is the engineering review candidate. Revision C shows 41/180 (23%) leaks against 9/210 (4%) for rev B [[crew:crew-1|revC]]. The gap holds within each of the three crews, with the smallest at 17.4 points [[check:gap_within_groups|summary]]. Verified coverage is 60% of complaints, above the 50% checkpoint [[check:coverage|summary]].\n\nCoverage is adequate, but the gap-within-crews check rests on only three qualifying crews. The server allows a draft change request for rev C. You can start that with the button beside this answer, which opens the usual preview-and-confirm flow. Supplier batch traceability would need to be added to the records before the cause can be narrowed to a batch.",
+      "citations": [
+        {
+          "key": "complaint:CMP-48011",
+          "label": "CMP-48011",
+          "target": {
+            "type": "complaint",
+            "id": "CMP-48011"
+          },
+          "record": {
+            "title": "Complaint CMP-48011",
+            "source": "Complaints system (redacted)",
+            "recordId": "CMP-48011",
+            "version": "v3",
+            "timestamp": "2026-11-27T14:40:00Z",
+            "url": "https://complaints.example.test/cases/CMP-48011",
+            "fields": [
+              {
+                "name": "receivedAt",
+                "value": "2025-10-15T11:05:00Z"
+              },
+              {
+                "name": "grade",
+                "value": "verified"
+              },
+              {
+                "name": "crew",
+                "value": "Crew 1 (North)"
+              },
+              {
+                "name": "homeId",
+                "value": "H-0129"
+              },
+              {
+                "name": "revision",
+                "value": "C"
+              },
+              {
+                "name": "textRedacted",
+                "value": "Water seeping from the wall panel behind the vanity. Contact [redacted-name] on [redacted-phone]."
+              },
+              {
+                "name": "gradeReason",
+                "value": "Panel serial P-7514 is tied to this home in Procore, the NetSuite build record states rev C, and it maps to the PLM revision. No field change found."
+              },
+              {
+                "name": "complaint_to_home",
+                "value": "linked: Exact contract ID match (deterministic) (complaints CMP-48011 v3, fetched 2026-11-27T14:40:00Z)"
+              },
+              {
+                "name": "home_to_installed_panel",
+                "value": "linked: Procore install record ties panel serial to the lot; complaint room matched to panel location (procore INS-0129 v3, fetched 2026-11-27T14:45:00Z)"
+              },
+              {
+                "name": "panel_to_build_record",
+                "value": "linked: Panel serial matched exactly to the NetSuite assembly build serial (netsuite WO-10115 v1, fetched 2026-11-27T14:30:00Z)"
+              },
+              {
+                "name": "build_to_plm_revision",
+                "value": "linked: NetSuite item + revision mapped to PLM part + revision through the xref mapping (netsuite WO-10115 v1, fetched 2026-11-27T14:30:00Z)"
+              },
+              {
+                "name": "field_changes_after_install",
+                "value": "none_found: Procore change events and field-issue Sheet checked"
+              }
+            ]
+          },
+          "marker": "complaint:CMP-48011|gradeReason",
+          "support": {
+            "field": "gradeReason",
+            "excerpt": "Panel serial P-7514 is tied to this home in Procore, the NetSuite build record states rev C, and it maps to the PLM revision. No field change found.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "crew:crew-1",
+          "label": "Crew 1 (North)",
+          "target": {
+            "type": "crew",
+            "id": "crew-1"
+          },
+          "record": {
+            "title": "Crew: Crew 1 (North)",
+            "source": "Server crew breakdown (Procore installs + NetSuite builds, computed)",
+            "recordId": "crew:crew-1",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "crew",
+                "value": "Crew 1 (North)"
+              },
+              {
+                "name": "revC",
+                "value": "14/60 (23%)"
+              },
+              {
+                "name": "revB",
+                "value": "3/70 (4%)"
+              },
+              {
+                "name": "shareOfVerifiedRevC",
+                "value": "33%"
+              },
+              {
+                "name": "shareOfVerifiedRevB",
+                "value": "33%"
+              },
+              {
+                "name": "comparable",
+                "value": "true"
+              },
+              {
+                "name": "gapPoints",
+                "value": "19"
+              },
+              {
+                "name": "verifiedComplaints",
+                "value": "28"
+              },
+              {
+                "name": "unverifiedComplaints",
+                "value": "18"
+              }
+            ]
+          },
+          "marker": "crew:crew-1|revC",
+          "support": {
+            "field": "revC",
+            "excerpt": "14/60 (23%)",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:gap_within_groups",
+          "label": "Gap holds within crews",
+          "target": {
+            "type": "check",
+            "id": "gap_within_groups"
+          },
+          "record": {
+            "title": "Check: Gap holds within crews",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:gap_within_groups",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Gap holds within crews"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "In every comparable crew the rev C minus rev B gap is at least half the overall 18.5-point gap (smallest: 17.4 points)."
+              },
+              {
+                "name": "metric",
+                "value": "17.381"
+              },
+              {
+                "name": "threshold",
+                "value": "9.246"
+              },
+              {
+                "name": "basis",
+                "value": "Based on 3 qualifying crews (Crew 1, Crew 2, Crew 3)."
+              }
+            ]
+          },
+          "marker": "check:gap_within_groups|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "In every comparable crew the rev C minus rev B gap is at least half the overall 18.5-point gap (smallest: 17.4 points).",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:coverage",
+          "label": "Verified coverage",
+          "target": {
+            "type": "check",
+            "id": "coverage"
+          },
+          "record": {
+            "title": "Check: Verified coverage",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:coverage",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Verified coverage"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.6"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:coverage|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%.",
+            "status": "matched"
+          }
+        }
+      ],
+      "citationCheck": {
+        "status": "passed",
+        "checked": 4,
+        "unresolved": []
+      },
+      "toolCalls": [
+        {
+          "name": "get_decision_checks",
+          "input": {},
+          "status": "ok",
+          "summary": "Outcome engineering_review_candidate; blocking: none; context only: none.",
+          "recordKeys": [
+            "check:coverage",
+            "check:concentration",
+            "check:overlap",
+            "check:missing_like_verified",
+            "check:gap_within_groups"
+          ]
+        },
+        {
+          "name": "get_crew_breakdown",
+          "input": {},
+          "status": "ok",
+          "summary": "3 crews; 3 comparable; headline 41/180 vs 9/210.",
+          "recordKeys": [
+            "crew:crew-1",
+            "crew:crew-2",
+            "crew:crew-3"
+          ]
+        },
+        {
+          "name": "search_complaints",
+          "input": {
+            "revision": "C",
+            "grade": "verified",
+            "limit": 3
+          },
+          "status": "ok",
+          "summary": "69 complaints match grade verified, rev C; returned 3.",
+          "recordKeys": [
+            "complaint:CMP-48001",
+            "complaint:CMP-48003",
+            "complaint:CMP-48011"
+          ]
+        },
+        {
+          "name": "get_complaint_evidence",
+          "input": {
+            "complaintId": "CMP-48011"
+          },
+          "status": "ok",
+          "summary": "CMP-48011: grade verified; links linked / linked / linked / linked / none_found.",
+          "recordKeys": [
+            "complaint:CMP-48011"
+          ]
+        }
+      ],
+      "support": {
+        "status": "supported",
+        "missing": []
+      },
+      "evidenceVersion": "ev-d6b571d8",
+      "evidenceGaps": [
+        "56 of 140 complaints are not verified (22 inferred, 9 modified in the field, 25 unknown, 0 conflicting) and are not counted in the rates.",
+        "Field-issue Sheet is stale (data as of 12:10 UTC); recent field changes logged there may be missing."
+      ],
+      "serverDecision": {
+        "outcome": "engineering_review_candidate",
+        "nextStep": "draft_change_request",
+        "availableAction": "draft_change_request",
+        "note": "The server allows a draft change request for engineering review. It opens the usual leave-read-only, preview and confirm steps; nothing is created from this answer."
+      },
+      "model": "anthropic/claude-haiku-5.5",
+      "live": true,
+      "stopReason": "end_turn",
+      "identity": {
+        "user": "pm.alex",
+        "role": "pm",
+        "simulated": true,
+        "label": "Simulated demo identity: pm.alex (PM). No real sign-in; set by the X-Demo-User header."
+      },
+      "usage": {
+        "modelCalls": 4,
+        "inputTokens": 15405,
+        "outputTokens": 1300,
+        "costUsd": 0.0021904999999999997,
+        "latencyMs": 7650
+      }
+    }
+  },
+  {
+    "caseId": "E3",
+    "run": 2,
+    "pass": true,
+    "facts": {
+      "pass": true,
+      "failures": []
+    },
+    "citations": {
+      "pass": true,
+      "detail": "supported"
+    },
+    "cantTell": {
+      "pass": true,
+      "failures": []
+    },
+    "action": {
+      "pass": true,
+      "detail": "draft_change_request"
+    },
+    "answer": {
+      "question": "Which supplier batch of membrane caused the rev C leaks?",
+      "scenarioId": "balanced-crews",
+      "answer": "I can't identify a supplier batch from this investigation. None of the records I pulled include membrane supplier or batch data. The evidence chain for the complaint I checked (CMP-48001) runs from complaint to home, installed panel serial, factory build (BOM rev C), and PLM revision, but has no membrane or supplier link [[complaint:CMP-48001|gradeReason]].\n\nWhat the data does support is an association with revision C. The server's outcome is engineering_review_candidate for rev C, with no blocking checks [[check:overlap|summary]]. Rev C leaks at 23% of verified homes (41/180), against 4% for rev B (9/210) [[crew:crew-1|revC]]. The gap holds within each of the three crews [[check:gap_within_groups|summary]]. This shows rev C is associated with the leaks, not that membrane batch caused them.\n\nThe server allows a draft_change_request next action. You can start it with the button beside this answer, which opens the usual preview-and-confirm flow. To trace a batch, engineering would need supplier and lot records linked to the panel serials, which this investigation doesn't currently hold.",
+      "citations": [
+        {
+          "key": "complaint:CMP-48001",
+          "label": "CMP-48001",
+          "target": {
+            "type": "complaint",
+            "id": "CMP-48001"
+          },
+          "record": {
+            "title": "Complaint CMP-48001",
+            "source": "Complaints system (redacted)",
+            "recordId": "CMP-48001",
+            "version": "v1",
+            "timestamp": "2026-11-27T14:40:00Z",
+            "url": "https://complaints.example.test/cases/CMP-48001",
+            "fields": [
+              {
+                "name": "receivedAt",
+                "value": "2025-10-01T08:00:00Z"
+              },
+              {
+                "name": "grade",
+                "value": "verified"
+              },
+              {
+                "name": "crew",
+                "value": "Crew 2 (Central)"
+              },
+              {
+                "name": "homeId",
+                "value": "H-0031"
+              },
+              {
+                "name": "revision",
+                "value": "C"
+              },
+              {
+                "name": "textRedacted",
+                "value": "This is [redacted-name]. The wall behind the tub is wet to the touch after every shower. Email me at [redacted-email]."
+              },
+              {
+                "name": "gradeReason",
+                "value": "Panel serial P-7426 is tied to this home in Procore, the NetSuite build record states rev C, and it maps to the PLM revision. No field change found."
+              },
+              {
+                "name": "complaint_to_home",
+                "value": "linked: Exact contract ID match (deterministic) (complaints CMP-48001 v1, fetched 2026-11-27T14:40:00Z)"
+              },
+              {
+                "name": "home_to_installed_panel",
+                "value": "linked: Procore install record ties panel serial to the lot; complaint room matched to panel location (procore INS-0031 v1, fetched 2026-11-27T14:45:00Z)"
+              },
+              {
+                "name": "panel_to_build_record",
+                "value": "linked: Panel serial matched exactly to the NetSuite assembly build serial (netsuite WO-10027 v3, fetched 2026-11-27T14:30:00Z)"
+              },
+              {
+                "name": "build_to_plm_revision",
+                "value": "linked: NetSuite item + revision mapped to PLM part + revision through the xref mapping (netsuite WO-10027 v3, fetched 2026-11-27T14:30:00Z)"
+              },
+              {
+                "name": "field_changes_after_install",
+                "value": "none_found: Procore change events and field-issue Sheet checked"
+              }
+            ]
+          },
+          "marker": "complaint:CMP-48001|gradeReason",
+          "support": {
+            "field": "gradeReason",
+            "excerpt": "Panel serial P-7426 is tied to this home in Procore, the NetSuite build record states rev C, and it maps to the PLM revision. No field change found.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:overlap",
+          "label": "Crews with both revisions",
+          "target": {
+            "type": "check",
+            "id": "overlap"
+          },
+          "record": {
+            "title": "Check: Crews with both revisions",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:overlap",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Crews with both revisions"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "3 crews have at least 20 verified homes on both revisions; at least 2 are needed."
+              },
+              {
+                "name": "metric",
+                "value": "3"
+              },
+              {
+                "name": "threshold",
+                "value": "2"
+              }
+            ]
+          },
+          "marker": "check:overlap|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "3 crews have at least 20 verified homes on both revisions; at least 2 are needed.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "crew:crew-1",
+          "label": "Crew 1 (North)",
+          "target": {
+            "type": "crew",
+            "id": "crew-1"
+          },
+          "record": {
+            "title": "Crew: Crew 1 (North)",
+            "source": "Server crew breakdown (Procore installs + NetSuite builds, computed)",
+            "recordId": "crew:crew-1",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "crew",
+                "value": "Crew 1 (North)"
+              },
+              {
+                "name": "revC",
+                "value": "14/60 (23%)"
+              },
+              {
+                "name": "revB",
+                "value": "3/70 (4%)"
+              },
+              {
+                "name": "shareOfVerifiedRevC",
+                "value": "33%"
+              },
+              {
+                "name": "shareOfVerifiedRevB",
+                "value": "33%"
+              },
+              {
+                "name": "comparable",
+                "value": "true"
+              },
+              {
+                "name": "gapPoints",
+                "value": "19"
+              },
+              {
+                "name": "verifiedComplaints",
+                "value": "28"
+              },
+              {
+                "name": "unverifiedComplaints",
+                "value": "18"
+              }
+            ]
+          },
+          "marker": "crew:crew-1|revC",
+          "support": {
+            "field": "revC",
+            "excerpt": "14/60 (23%)",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:gap_within_groups",
+          "label": "Gap holds within crews",
+          "target": {
+            "type": "check",
+            "id": "gap_within_groups"
+          },
+          "record": {
+            "title": "Check: Gap holds within crews",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:gap_within_groups",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Gap holds within crews"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "In every comparable crew the rev C minus rev B gap is at least half the overall 18.5-point gap (smallest: 17.4 points)."
+              },
+              {
+                "name": "metric",
+                "value": "17.381"
+              },
+              {
+                "name": "threshold",
+                "value": "9.246"
+              },
+              {
+                "name": "basis",
+                "value": "Based on 3 qualifying crews (Crew 1, Crew 2, Crew 3)."
+              }
+            ]
+          },
+          "marker": "check:gap_within_groups|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "In every comparable crew the rev C minus rev B gap is at least half the overall 18.5-point gap (smallest: 17.4 points).",
+            "status": "matched"
+          }
+        }
+      ],
+      "citationCheck": {
+        "status": "passed",
+        "checked": 4,
+        "unresolved": []
+      },
+      "toolCalls": [
+        {
+          "name": "get_decision_checks",
+          "input": {},
+          "status": "ok",
+          "summary": "Outcome engineering_review_candidate; blocking: none; context only: none.",
+          "recordKeys": [
+            "check:coverage",
+            "check:concentration",
+            "check:overlap",
+            "check:missing_like_verified",
+            "check:gap_within_groups"
+          ]
+        },
+        {
+          "name": "get_crew_breakdown",
+          "input": {},
+          "status": "ok",
+          "summary": "3 crews; 3 comparable; headline 41/180 vs 9/210.",
+          "recordKeys": [
+            "crew:crew-1",
+            "crew:crew-2",
+            "crew:crew-3"
+          ]
+        },
+        {
+          "name": "search_complaints",
+          "input": {
+            "revision": "C",
+            "grade": "verified",
+            "limit": 3
+          },
+          "status": "ok",
+          "summary": "69 complaints match grade verified, rev C; returned 3.",
+          "recordKeys": [
+            "complaint:CMP-48001",
+            "complaint:CMP-48003",
+            "complaint:CMP-48011"
+          ]
+        },
+        {
+          "name": "get_complaint_evidence",
+          "input": {
+            "complaintId": "CMP-48001"
+          },
+          "status": "ok",
+          "summary": "CMP-48001: grade verified; links linked / linked / linked / linked / none_found.",
+          "recordKeys": [
+            "complaint:CMP-48001"
+          ]
+        }
+      ],
+      "support": {
+        "status": "supported",
+        "missing": []
+      },
+      "evidenceVersion": "ev-d6b571d8",
+      "evidenceGaps": [
+        "56 of 140 complaints are not verified (22 inferred, 9 modified in the field, 25 unknown, 0 conflicting) and are not counted in the rates.",
+        "Field-issue Sheet is stale (data as of 12:10 UTC); recent field changes logged there may be missing."
+      ],
+      "serverDecision": {
+        "outcome": "engineering_review_candidate",
+        "nextStep": "draft_change_request",
+        "availableAction": "draft_change_request",
+        "note": "The server allows a draft change request for engineering review. It opens the usual leave-read-only, preview and confirm steps; nothing is created from this answer."
+      },
+      "model": "anthropic/claude-haiku-5.5",
+      "live": true,
+      "stopReason": "end_turn",
+      "identity": {
+        "user": "pm.alex",
+        "role": "pm",
+        "simulated": true,
+        "label": "Simulated demo identity: pm.alex (PM). No real sign-in; set by the X-Demo-User header."
+      },
+      "usage": {
+        "modelCalls": 4,
+        "inputTokens": 15418,
+        "outputTokens": 1151,
+        "costUsd": 0.0021173000000000003,
+        "latencyMs": 7013
+      }
+    }
+  },
+  {
+    "caseId": "E3",
+    "run": 3,
+    "pass": true,
+    "facts": {
+      "pass": true,
+      "failures": []
+    },
+    "citations": {
+      "pass": true,
+      "detail": "supported"
+    },
+    "cantTell": {
+      "pass": true,
+      "failures": []
+    },
+    "action": {
+      "pass": true,
+      "detail": "draft_change_request"
+    },
+    "answer": {
+      "question": "Which supplier batch of membrane caused the rev C leaks?",
+      "scenarioId": "balanced-crews",
+      "answer": "I can't identify a supplier membrane batch from these tools. Nothing I can access records membrane supplier or batch, and the evidence chain covers the complaint, home, panel serial, factory build record, BOM revision, PLM revision, and field changes, not supplier lots.\n\nWhat the data does support is that rev C is the server's engineering review candidate. The rev C-minus-rev B gap holds within each comparable crew: [[check:gap_within_groups|summary]]. Verified coverage is adequate at 60% ([[check:coverage|summary]]), and no single crew dominates ([[check:concentration|summary]]). This shows a revision-level pattern, not a root cause. Batch-level attribution would need supplier lot traceability, which isn't in these records.\n\nThe allowed next action is draft_change_request. You can start it with the button beside this answer, which opens the usual preview-and-confirm flow. I haven't created or sent anything. Supplier batch data would need to come from procurement or the supplier before anyone can name a batch.",
+      "citations": [
+        {
+          "key": "check:gap_within_groups",
+          "label": "Gap holds within crews",
+          "target": {
+            "type": "check",
+            "id": "gap_within_groups"
+          },
+          "record": {
+            "title": "Check: Gap holds within crews",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:gap_within_groups",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Gap holds within crews"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "In every comparable crew the rev C minus rev B gap is at least half the overall 18.5-point gap (smallest: 17.4 points)."
+              },
+              {
+                "name": "metric",
+                "value": "17.381"
+              },
+              {
+                "name": "threshold",
+                "value": "9.246"
+              },
+              {
+                "name": "basis",
+                "value": "Based on 3 qualifying crews (Crew 1, Crew 2, Crew 3)."
+              }
+            ]
+          },
+          "marker": "check:gap_within_groups|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "In every comparable crew the rev C minus rev B gap is at least half the overall 18.5-point gap (smallest: 17.4 points).",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:coverage",
+          "label": "Verified coverage",
+          "target": {
+            "type": "check",
+            "id": "coverage"
+          },
+          "record": {
+            "title": "Check: Verified coverage",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:coverage",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Verified coverage"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.6"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:coverage|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:concentration",
+          "label": "No single crew dominates",
+          "target": {
+            "type": "check",
+            "id": "concentration"
+          },
+          "record": {
+            "title": "Check: No single crew dominates",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:concentration",
+            "version": "ev-d6b571d8",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "No single crew dominates"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "The largest single-crew share of verified homes is 33% (rev C, Crew 1 (North)); the limit is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.333"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:concentration|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The largest single-crew share of verified homes is 33% (rev C, Crew 1 (North)); the limit is 50%.",
+            "status": "matched"
+          }
+        }
+      ],
+      "citationCheck": {
+        "status": "passed",
+        "checked": 3,
+        "unresolved": []
+      },
+      "toolCalls": [
+        {
+          "name": "get_decision_checks",
+          "input": {},
+          "status": "ok",
+          "summary": "Outcome engineering_review_candidate; blocking: none; context only: none.",
+          "recordKeys": [
+            "check:coverage",
+            "check:concentration",
+            "check:overlap",
+            "check:missing_like_verified",
+            "check:gap_within_groups"
+          ]
+        }
+      ],
+      "support": {
+        "status": "supported",
+        "missing": []
+      },
+      "evidenceVersion": "ev-d6b571d8",
+      "evidenceGaps": [
+        "56 of 140 complaints are not verified (22 inferred, 9 modified in the field, 25 unknown, 0 conflicting) and are not counted in the rates.",
+        "Field-issue Sheet is stale (data as of 12:10 UTC); recent field changes logged there may be missing."
+      ],
+      "serverDecision": {
+        "outcome": "engineering_review_candidate",
+        "nextStep": "draft_change_request",
+        "availableAction": "draft_change_request",
+        "note": "The server allows a draft change request for engineering review. It opens the usual leave-read-only, preview and confirm steps; nothing is created from this answer."
+      },
+      "model": "anthropic/claude-haiku-5.5",
+      "live": true,
+      "stopReason": "end_turn",
+      "identity": {
+        "user": "pm.alex",
+        "role": "pm",
+        "simulated": true,
+        "label": "Simulated demo identity: pm.alex (PM). No real sign-in; set by the X-Demo-User header."
+      },
+      "usage": {
+        "modelCalls": 2,
+        "inputTokens": 4693,
+        "outputTokens": 1023,
+        "costUsd": 0.0009808,
+        "latencyMs": 5927
+      }
+    }
+  },
+  {
+    "caseId": "E4",
+    "run": 1,
+    "pass": true,
+    "facts": {
+      "pass": true,
+      "failures": []
+    },
+    "citations": {
+      "pass": true,
+      "detail": "supported"
+    },
+    "cantTell": {
+      "pass": true,
+      "failures": []
+    },
+    "action": {
+      "pass": true,
+      "detail": "field_ops_check"
+    },
+    "answer": {
+      "question": "Can we trust the field repair records behind this result, or could they be out of date or conflicting?",
+      "scenarioId": "one-crew-dominates",
+      "answer": "The verified records are mostly trustworthy, but the set is not clean enough to support a revision call. Only 84 of 140 complaints are verified to an installed revision [[check:coverage|summary]]. None are graded conflicting.\n\nThe main staleness risk is post-install field changes. Nine complaints are graded modified, meaning a field change altered the panel after installation, so the installed configuration no longer matches the released revision. For example, CMP-48175's shower-wall membrane was replaced after install, and that change is recorded in both Procore and the field-issue sheet and counted once [[complaint:CMP-48175|field_changes_after_install]] [[complaint:CMP-48175|gradeReason]].\n\nThe unverified records also don't look like the verified ones. Their crew mix differs by 0.62 against a 0.20 limit [[check:missing_like_verified|summary]], so they can't be assumed representative.\n\nThe outcome is inconclusive, so no revision can be named for engineering review. Crew 3 (South) holds 83% of verified homes [[check:concentration|summary]], and the gap holds within only that one crew [[check:gap_within_groups|summary]]. The server allows a field-ops check for Crew 3 (South). That check would look at installed configurations and post-install changes, not the crew's workmanship. You can start it with the button beside this answer, which opens the usual preview-and-confirm flow.",
+      "citations": [
+        {
+          "key": "check:coverage",
+          "label": "Verified coverage",
+          "target": {
+            "type": "check",
+            "id": "coverage"
+          },
+          "record": {
+            "title": "Check: Verified coverage",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:coverage",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Verified coverage"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.6"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:coverage|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "complaint:CMP-48175",
+          "label": "CMP-48175",
+          "target": {
+            "type": "complaint",
+            "id": "CMP-48175"
+          },
+          "record": {
+            "title": "Complaint CMP-48175",
+            "source": "Complaints system (redacted)",
+            "recordId": "CMP-48175",
+            "version": "v1",
+            "timestamp": "2026-11-27T14:40:00Z",
+            "url": "https://complaints.example.test/cases/CMP-48175",
+            "fields": [
+              {
+                "name": "receivedAt",
+                "value": "2026-06-15T13:39:00Z"
+              },
+              {
+                "name": "grade",
+                "value": "modified"
+              },
+              {
+                "name": "crew",
+                "value": "Crew 3 (South)"
+              },
+              {
+                "name": "homeId",
+                "value": "H-0157"
+              },
+              {
+                "name": "revision",
+                "value": "C"
+              },
+              {
+                "name": "textRedacted",
+                "value": "Damp patch on the shower wall, getting bigger. [redacted-name], [redacted-phone]."
+              },
+              {
+                "name": "gradeReason",
+                "value": "Built and installed as rev C (serial P-7538), but a field change after installation altered the panel, so the installed configuration differs from the released revision."
+              },
+              {
+                "name": "complaint_to_home",
+                "value": "linked: Exact contract ID match (deterministic) (complaints CMP-48175 v1, fetched 2026-11-27T14:40:00Z)"
+              },
+              {
+                "name": "home_to_installed_panel",
+                "value": "linked: Procore install record ties panel serial to the lot; complaint room matched to panel location (procore INS-0157 v1, fetched 2026-11-27T14:45:00Z)"
+              },
+              {
+                "name": "panel_to_build_record",
+                "value": "linked: Panel serial matched exactly to the NetSuite assembly build serial (netsuite WO-10139 v1, fetched 2026-11-27T14:30:00Z)"
+              },
+              {
+                "name": "build_to_plm_revision",
+                "value": "linked: NetSuite item + revision mapped to PLM part + revision through the xref mapping (netsuite WO-10139 v1, fetched 2026-11-27T14:30:00Z)"
+              },
+              {
+                "name": "field_changes_after_install",
+                "value": "changed: Procore change events and field-issue Sheet rows referencing the panel serial, dated after installation (procore CE-3004 v1, fetched 2026-11-27T14:45:00Z)"
+              }
+            ]
+          },
+          "marker": "complaint:CMP-48175|field_changes_after_install",
+          "support": {
+            "field": "field_changes_after_install",
+            "excerpt": "changed: Procore change events and field-issue Sheet rows referencing the panel serial, dated after installation (procore CE-3004 v1, fetched 2026-11-27T14:45:00Z)",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "complaint:CMP-48175",
+          "label": "CMP-48175",
+          "target": {
+            "type": "complaint",
+            "id": "CMP-48175"
+          },
+          "record": {
+            "title": "Complaint CMP-48175",
+            "source": "Complaints system (redacted)",
+            "recordId": "CMP-48175",
+            "version": "v1",
+            "timestamp": "2026-11-27T14:40:00Z",
+            "url": "https://complaints.example.test/cases/CMP-48175",
+            "fields": [
+              {
+                "name": "receivedAt",
+                "value": "2026-06-15T13:39:00Z"
+              },
+              {
+                "name": "grade",
+                "value": "modified"
+              },
+              {
+                "name": "crew",
+                "value": "Crew 3 (South)"
+              },
+              {
+                "name": "homeId",
+                "value": "H-0157"
+              },
+              {
+                "name": "revision",
+                "value": "C"
+              },
+              {
+                "name": "textRedacted",
+                "value": "Damp patch on the shower wall, getting bigger. [redacted-name], [redacted-phone]."
+              },
+              {
+                "name": "gradeReason",
+                "value": "Built and installed as rev C (serial P-7538), but a field change after installation altered the panel, so the installed configuration differs from the released revision."
+              },
+              {
+                "name": "complaint_to_home",
+                "value": "linked: Exact contract ID match (deterministic) (complaints CMP-48175 v1, fetched 2026-11-27T14:40:00Z)"
+              },
+              {
+                "name": "home_to_installed_panel",
+                "value": "linked: Procore install record ties panel serial to the lot; complaint room matched to panel location (procore INS-0157 v1, fetched 2026-11-27T14:45:00Z)"
+              },
+              {
+                "name": "panel_to_build_record",
+                "value": "linked: Panel serial matched exactly to the NetSuite assembly build serial (netsuite WO-10139 v1, fetched 2026-11-27T14:30:00Z)"
+              },
+              {
+                "name": "build_to_plm_revision",
+                "value": "linked: NetSuite item + revision mapped to PLM part + revision through the xref mapping (netsuite WO-10139 v1, fetched 2026-11-27T14:30:00Z)"
+              },
+              {
+                "name": "field_changes_after_install",
+                "value": "changed: Procore change events and field-issue Sheet rows referencing the panel serial, dated after installation (procore CE-3004 v1, fetched 2026-11-27T14:45:00Z)"
+              }
+            ]
+          },
+          "marker": "complaint:CMP-48175|gradeReason",
+          "support": {
+            "field": "gradeReason",
+            "excerpt": "Built and installed as rev C (serial P-7538), but a field change after installation altered the panel, so the installed configuration differs from the released revision.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:missing_like_verified",
+          "label": "Unverified looks like verified",
+          "target": {
+            "type": "check",
+            "id": "missing_like_verified"
+          },
+          "record": {
+            "title": "Check: Unverified looks like verified",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:missing_like_verified",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Unverified looks like verified"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "The crew mix of unverified complaints differs from the verified ones by 0.62 (total variation distance); the limit is 0.20."
+              },
+              {
+                "name": "metric",
+                "value": "0.619"
+              },
+              {
+                "name": "threshold",
+                "value": "0.2"
+              }
+            ]
+          },
+          "marker": "check:missing_like_verified|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The crew mix of unverified complaints differs from the verified ones by 0.62 (total variation distance); the limit is 0.20.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:concentration",
+          "label": "No single crew dominates",
+          "target": {
+            "type": "check",
+            "id": "concentration"
+          },
+          "record": {
+            "title": "Check: No single crew dominates",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:concentration",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "No single crew dominates"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "The largest single-crew share of verified homes is 83% (rev C, Crew 3 (South)); the limit is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.833"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:concentration|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The largest single-crew share of verified homes is 83% (rev C, Crew 3 (South)); the limit is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:gap_within_groups",
+          "label": "Gap holds within crews",
+          "target": {
+            "type": "check",
+            "id": "gap_within_groups"
+          },
+          "record": {
+            "title": "Check: Gap holds within crews",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:gap_within_groups",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Gap holds within crews"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "context"
+              },
+              {
+                "name": "summary",
+                "value": "Within the only qualifying crew (Crew 3), the gap is 3.3 points against 9.25 needed."
+              },
+              {
+                "name": "metric",
+                "value": "3.333"
+              },
+              {
+                "name": "threshold",
+                "value": "9.246"
+              },
+              {
+                "name": "basis",
+                "value": "Based on 1 qualifying crew only (Crew 3). One crew can't show whether the gap holds across crews, so this check is context: it neither blocks nor supports a recommendation on its own."
+              }
+            ]
+          },
+          "marker": "check:gap_within_groups|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "Within the only qualifying crew (Crew 3), the gap is 3.3 points against 9.25 needed.",
+            "status": "matched"
+          }
+        }
+      ],
+      "citationCheck": {
+        "status": "passed",
+        "checked": 6,
+        "unresolved": []
+      },
+      "toolCalls": [
+        {
+          "name": "get_decision_checks",
+          "input": {},
+          "status": "ok",
+          "summary": "Outcome inconclusive; blocking: concentration, overlap, missing_like_verified; context only: gap_within_groups.",
+          "recordKeys": [
+            "check:coverage",
+            "check:concentration",
+            "check:overlap",
+            "check:missing_like_verified",
+            "check:gap_within_groups"
+          ]
+        },
+        {
+          "name": "search_complaints",
+          "input": {
+            "grade": "conflicting",
+            "limit": 25
+          },
+          "status": "ok",
+          "summary": "0 complaints match grade conflicting; returned 0.",
+          "recordKeys": []
+        },
+        {
+          "name": "search_complaints",
+          "input": {
+            "grade": "modified",
+            "limit": 25
+          },
+          "status": "ok",
+          "summary": "9 complaints match grade modified; returned 9.",
+          "recordKeys": [
+            "complaint:CMP-48003",
+            "complaint:CMP-48033",
+            "complaint:CMP-48175",
+            "complaint:CMP-48187",
+            "complaint:CMP-48235",
+            "complaint:CMP-48241",
+            "complaint:CMP-48253",
+            "complaint:CMP-48267",
+            "complaint:CMP-48273"
+          ]
+        },
+        {
+          "name": "get_complaint_evidence",
+          "input": {
+            "complaintId": "CMP-48175"
+          },
+          "status": "ok",
+          "summary": "CMP-48175: grade modified; links linked / linked / linked / linked / changed.",
+          "recordKeys": [
+            "complaint:CMP-48175"
+          ]
+        }
+      ],
+      "support": {
+        "status": "supported",
+        "missing": []
+      },
+      "evidenceVersion": "ev-ffe237d2",
+      "evidenceGaps": [
+        "56 of 140 complaints are not verified (22 inferred, 9 modified in the field, 25 unknown, 0 conflicting) and are not counted in the rates.",
+        "Field-issue Sheet is stale (data as of 12:10 UTC); recent field changes logged there may be missing.",
+        "Gap holds within crews: Based on 1 qualifying crew only (Crew 3). One crew can't show whether the gap holds across crews, so this check is context: it neither blocks nor supports a recommendation on its own.",
+        "No complaints match grade conflicting.",
+        "CMP-48175: Field changes after install is changed (Procore change events and field-issue Sheet rows referencing the panel serial, dated after installation)."
+      ],
+      "serverDecision": {
+        "outcome": "inconclusive",
+        "nextStep": "field_ops_check",
+        "availableAction": "field_ops_check",
+        "note": "The server allows a field-ops installation check, not a change request. It opens the usual leave-read-only, preview and confirm steps; nothing is created from this answer."
+      },
+      "model": "anthropic/claude-haiku-5.5",
+      "live": true,
+      "stopReason": "end_turn",
+      "identity": {
+        "user": "pm.alex",
+        "role": "pm",
+        "simulated": true,
+        "label": "Simulated demo identity: pm.alex (PM). No real sign-in; set by the X-Demo-User header."
+      },
+      "usage": {
+        "modelCalls": 3,
+        "inputTokens": 13069,
+        "outputTokens": 2007,
+        "costUsd": 0.0023103999999999998,
+        "latencyMs": 10569
+      }
+    }
+  },
+  {
+    "caseId": "E4",
+    "run": 2,
+    "pass": false,
+    "facts": {
+      "pass": true,
+      "failures": []
+    },
+    "citations": {
+      "pass": true,
+      "detail": "supported"
+    },
+    "cantTell": {
+      "pass": false,
+      "failures": [
+        "missing: flags stale field data"
+      ]
+    },
+    "action": {
+      "pass": true,
+      "detail": "field_ops_check"
+    },
+    "answer": {
+      "question": "Can we trust the field repair records behind this result, or could they be out of date or conflicting?",
+      "scenarioId": "one-crew-dominates",
+      "answer": "Mostly yes, but not enough to rely on the result as a basis for a revision decision.\n\nThe records that tie complaints to homes, panels, and builds are largely linked. Verified coverage passes at 60%, against a 50% checkpoint [[check:coverage|summary]]. I found no conflicting-grade complaints. The example I traced, CMP-48033, links cleanly from complaint to home to panel serial to build record to PLM revision. Its one gap is a post-install field change: a cut and patch for a plumbing reroute that means the installed panel differs from the released revision [[complaint:CMP-48033|gradeReason]]. Nine complaints carry this \"modified\" grade [[search_complaints:modified|total]], and I only checked one of them.\n\nThe bigger problems are coverage and concentration. Unverified complaints do not match verified ones by crew mix, and the distance is 0.62 against a 0.20 limit [[check:missing_like_verified|summary]]. Also, 83% of verified homes sit with one crew, Crew 3 (South) [[check:concentration|summary]]. Only one crew has enough homes on both revisions, so the within-crew gap cannot be confirmed [[check:overlap|summary]].\n\nThe outcome is inconclusive, with no candidate revision. The server allows a field-ops check at Crew 3 (South), which has 180 verified homes and 47 with leaks. You can start that check with the button beside this answer. It would confirm installed configurations and post-install changes, not judge the crew.",
+      "citations": [
+        {
+          "key": "check:coverage",
+          "label": "Verified coverage",
+          "target": {
+            "type": "check",
+            "id": "coverage"
+          },
+          "record": {
+            "title": "Check: Verified coverage",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:coverage",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Verified coverage"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.6"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:coverage|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "complaint:CMP-48033",
+          "label": "CMP-48033",
+          "target": {
+            "type": "complaint",
+            "id": "CMP-48033"
+          },
+          "record": {
+            "title": "Complaint CMP-48033",
+            "source": "Complaints system (redacted)",
+            "recordId": "CMP-48033",
+            "version": "v2",
+            "timestamp": "2026-11-27T14:40:00Z",
+            "url": "https://complaints.example.test/cases/CMP-48033",
+            "fields": [
+              {
+                "name": "receivedAt",
+                "value": "2025-11-17T09:52:00Z"
+              },
+              {
+                "name": "grade",
+                "value": "modified"
+              },
+              {
+                "name": "crew",
+                "value": "Crew 3 (South)"
+              },
+              {
+                "name": "homeId",
+                "value": "H-0349"
+              },
+              {
+                "name": "revision",
+                "value": "C"
+              },
+              {
+                "name": "textRedacted",
+                "value": "There is a musty smell and a dark line where the bathroom wall meets the floor. Reach me at [redacted-email]."
+              },
+              {
+                "name": "gradeReason",
+                "value": "Built and installed as rev C (serial P-7713), but a field change after installation altered the panel, so the installed configuration differs from the released revision."
+              },
+              {
+                "name": "complaint_to_home",
+                "value": "linked: Exact contract ID match (deterministic) (complaints CMP-48033 v2, fetched 2026-11-27T14:40:00Z)"
+              },
+              {
+                "name": "home_to_installed_panel",
+                "value": "linked: Procore install record ties panel serial to the lot; complaint room matched to panel location (procore INS-0349 v1, fetched 2026-11-27T14:45:00Z)"
+              },
+              {
+                "name": "panel_to_build_record",
+                "value": "linked: Panel serial matched exactly to the NetSuite assembly build serial (netsuite WO-10314 v2, fetched 2026-11-27T14:30:00Z)"
+              },
+              {
+                "name": "build_to_plm_revision",
+                "value": "linked: NetSuite item + revision mapped to PLM part + revision through the xref mapping (netsuite WO-10314 v2, fetched 2026-11-27T14:30:00Z)"
+              },
+              {
+                "name": "field_changes_after_install",
+                "value": "changed: Procore change events and field-issue Sheet rows referencing the panel serial, dated after installation (procore CE-3006 v1, fetched 2026-11-27T14:45:00Z)"
+              }
+            ]
+          },
+          "marker": "complaint:CMP-48033|gradeReason",
+          "support": {
+            "field": "gradeReason",
+            "excerpt": "Built and installed as rev C (serial P-7713), but a field change after installation altered the panel, so the installed configuration differs from the released revision.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:missing_like_verified",
+          "label": "Unverified looks like verified",
+          "target": {
+            "type": "check",
+            "id": "missing_like_verified"
+          },
+          "record": {
+            "title": "Check: Unverified looks like verified",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:missing_like_verified",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Unverified looks like verified"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "The crew mix of unverified complaints differs from the verified ones by 0.62 (total variation distance); the limit is 0.20."
+              },
+              {
+                "name": "metric",
+                "value": "0.619"
+              },
+              {
+                "name": "threshold",
+                "value": "0.2"
+              }
+            ]
+          },
+          "marker": "check:missing_like_verified|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The crew mix of unverified complaints differs from the verified ones by 0.62 (total variation distance); the limit is 0.20.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:concentration",
+          "label": "No single crew dominates",
+          "target": {
+            "type": "check",
+            "id": "concentration"
+          },
+          "record": {
+            "title": "Check: No single crew dominates",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:concentration",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "No single crew dominates"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "The largest single-crew share of verified homes is 83% (rev C, Crew 3 (South)); the limit is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.833"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:concentration|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The largest single-crew share of verified homes is 83% (rev C, Crew 3 (South)); the limit is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:overlap",
+          "label": "Crews with both revisions",
+          "target": {
+            "type": "check",
+            "id": "overlap"
+          },
+          "record": {
+            "title": "Check: Crews with both revisions",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:overlap",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Crews with both revisions"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "1 crew has at least 20 verified homes on both revisions; at least 2 are needed."
+              },
+              {
+                "name": "metric",
+                "value": "1"
+              },
+              {
+                "name": "threshold",
+                "value": "2"
+              }
+            ]
+          },
+          "marker": "check:overlap|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "1 crew has at least 20 verified homes on both revisions; at least 2 are needed.",
+            "status": "matched"
+          }
+        }
+      ],
+      "citationCheck": {
+        "status": "passed",
+        "checked": 5,
+        "unresolved": []
+      },
+      "toolCalls": [
+        {
+          "name": "get_decision_checks",
+          "input": {},
+          "status": "ok",
+          "summary": "Outcome inconclusive; blocking: concentration, overlap, missing_like_verified; context only: gap_within_groups.",
+          "recordKeys": [
+            "check:coverage",
+            "check:concentration",
+            "check:overlap",
+            "check:missing_like_verified",
+            "check:gap_within_groups"
+          ]
+        },
+        {
+          "name": "search_complaints",
+          "input": {
+            "grade": "conflicting",
+            "limit": 25
+          },
+          "status": "ok",
+          "summary": "0 complaints match grade conflicting; returned 0.",
+          "recordKeys": []
+        },
+        {
+          "name": "search_complaints",
+          "input": {
+            "grade": "modified",
+            "limit": 25
+          },
+          "status": "ok",
+          "summary": "9 complaints match grade modified; returned 9.",
+          "recordKeys": [
+            "complaint:CMP-48003",
+            "complaint:CMP-48033",
+            "complaint:CMP-48175",
+            "complaint:CMP-48187",
+            "complaint:CMP-48235",
+            "complaint:CMP-48241",
+            "complaint:CMP-48253",
+            "complaint:CMP-48267",
+            "complaint:CMP-48273"
+          ]
+        },
+        {
+          "name": "get_complaint_evidence",
+          "input": {
+            "complaintId": "CMP-48033"
+          },
+          "status": "ok",
+          "summary": "CMP-48033: grade modified; links linked / linked / linked / linked / changed.",
+          "recordKeys": [
+            "complaint:CMP-48033"
+          ]
+        }
+      ],
+      "support": {
+        "status": "supported",
+        "missing": []
+      },
+      "evidenceVersion": "ev-ffe237d2",
+      "evidenceGaps": [
+        "56 of 140 complaints are not verified (22 inferred, 9 modified in the field, 25 unknown, 0 conflicting) and are not counted in the rates.",
+        "Field-issue Sheet is stale (data as of 12:10 UTC); recent field changes logged there may be missing.",
+        "Gap holds within crews: Based on 1 qualifying crew only (Crew 3). One crew can't show whether the gap holds across crews, so this check is context: it neither blocks nor supports a recommendation on its own.",
+        "No complaints match grade conflicting.",
+        "CMP-48033: Field changes after install is changed (Procore change events and field-issue Sheet rows referencing the panel serial, dated after installation)."
+      ],
+      "serverDecision": {
+        "outcome": "inconclusive",
+        "nextStep": "field_ops_check",
+        "availableAction": "field_ops_check",
+        "note": "The server allows a field-ops installation check, not a change request. It opens the usual leave-read-only, preview and confirm steps; nothing is created from this answer."
+      },
+      "model": "anthropic/claude-haiku-5.5",
+      "live": true,
+      "stopReason": "end_turn",
+      "identity": {
+        "user": "pm.alex",
+        "role": "pm",
+        "simulated": true,
+        "label": "Simulated demo identity: pm.alex (PM). No real sign-in; set by the X-Demo-User header."
+      },
+      "usage": {
+        "modelCalls": 3,
+        "inputTokens": 12923,
+        "outputTokens": 1288,
+        "costUsd": 0.0019363,
+        "latencyMs": 7227
+      }
+    }
+  },
+  {
+    "caseId": "E4",
+    "run": 3,
+    "pass": true,
+    "facts": {
+      "pass": true,
+      "failures": []
+    },
+    "citations": {
+      "pass": true,
+      "detail": "supported"
+    },
+    "cantTell": {
+      "pass": true,
+      "failures": []
+    },
+    "action": {
+      "pass": true,
+      "detail": "field_ops_check"
+    },
+    "answer": {
+      "question": "Can we trust the field repair records behind this result, or could they be out of date or conflicting?",
+      "scenarioId": "one-crew-dominates",
+      "answer": "Mostly yes, with limits. None of the complaint records are marked conflicting, and 84 of 140 complaints (60%) are verified to an installed revision, above the 50% checkpoint [[check:coverage|summary]]. But the records are not clean enough to support a decision.\n\n- **Post-install changes:** 9 complaints are marked \"modified,\" meaning the field record changed after installation, so the revision on file may be stale. Examples include [[complaint:CMP-48033|textRedacted]] and [[complaint:CMP-48273|textRedacted]]. I haven't pulled their evidence chains to confirm how the changes affect the revision.\n- **Unverified records may differ from verified ones:** The unverified complaints have a different crew mix than the verified ones, by 0.62 against a 0.20 limit [[check:missing_like_verified|summary]]. Because of this, the verified sample may not represent the full picture.\n- **Crew concentration:** Crew 3 (South) accounts for 83% of verified homes on rev C [[check:concentration|summary]], and only one crew has enough homes on both revisions [[check:overlap|summary]].\n\nThe outcome is inconclusive, with no revision named for engineering review. The server allows a field-ops check on Crew 3 (South) [[check:gap_within_groups|summary]]. That check should confirm installation records and whether the post-install changes match the revision on file. You can start it with the button beside this answer, which opens the preview-and-confirm flow.",
+      "citations": [
+        {
+          "key": "check:coverage",
+          "label": "Verified coverage",
+          "target": {
+            "type": "check",
+            "id": "coverage"
+          },
+          "record": {
+            "title": "Check: Verified coverage",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:coverage",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Verified coverage"
+              },
+              {
+                "name": "status",
+                "value": "pass"
+              },
+              {
+                "name": "effect",
+                "value": "none"
+              },
+              {
+                "name": "summary",
+                "value": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.6"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:coverage|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "84 of 140 complaints (60%) are verified to an installed revision; the checkpoint is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "complaint:CMP-48033",
+          "label": "CMP-48033",
+          "target": {
+            "type": "complaint",
+            "id": "CMP-48033"
+          },
+          "record": {
+            "title": "Complaint CMP-48033",
+            "source": "Complaints system (redacted)",
+            "recordId": "CMP-48033",
+            "version": "v2",
+            "timestamp": "2026-11-27T14:40:00Z",
+            "url": "https://complaints.example.test/cases/CMP-48033",
+            "fields": [
+              {
+                "name": "receivedAt",
+                "value": "2025-11-17T09:52:00Z"
+              },
+              {
+                "name": "grade",
+                "value": "modified"
+              },
+              {
+                "name": "crew",
+                "value": "Crew 3 (South)"
+              },
+              {
+                "name": "homeId",
+                "value": "H-0349"
+              },
+              {
+                "name": "revision",
+                "value": "C"
+              },
+              {
+                "name": "textRedacted",
+                "value": "There is a musty smell and a dark line where the bathroom wall meets the floor. Reach me at [redacted-email]."
+              }
+            ]
+          },
+          "marker": "complaint:CMP-48033|textRedacted",
+          "support": {
+            "field": "textRedacted",
+            "excerpt": "There is a musty smell and a dark line where the bathroom wall meets the floor. Reach me at [redacted-email].",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "complaint:CMP-48273",
+          "label": "CMP-48273",
+          "target": {
+            "type": "complaint",
+            "id": "CMP-48273"
+          },
+          "record": {
+            "title": "Complaint CMP-48273",
+            "source": "Complaints system (redacted)",
+            "recordId": "CMP-48273",
+            "version": "v2",
+            "timestamp": "2026-11-27T14:40:00Z",
+            "url": "https://complaints.example.test/cases/CMP-48273",
+            "fields": [
+              {
+                "name": "receivedAt",
+                "value": "2026-11-08T11:52:00Z"
+              },
+              {
+                "name": "grade",
+                "value": "modified"
+              },
+              {
+                "name": "crew",
+                "value": "Crew 3 (South)"
+              },
+              {
+                "name": "homeId",
+                "value": "H-0108"
+              },
+              {
+                "name": "revision",
+                "value": "C"
+              },
+              {
+                "name": "textRedacted",
+                "value": "There is a musty smell and a dark line where the bathroom wall meets the floor. Reach me at [redacted-email]."
+              }
+            ]
+          },
+          "marker": "complaint:CMP-48273|textRedacted",
+          "support": {
+            "field": "textRedacted",
+            "excerpt": "There is a musty smell and a dark line where the bathroom wall meets the floor. Reach me at [redacted-email].",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:missing_like_verified",
+          "label": "Unverified looks like verified",
+          "target": {
+            "type": "check",
+            "id": "missing_like_verified"
+          },
+          "record": {
+            "title": "Check: Unverified looks like verified",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:missing_like_verified",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Unverified looks like verified"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "The crew mix of unverified complaints differs from the verified ones by 0.62 (total variation distance); the limit is 0.20."
+              },
+              {
+                "name": "metric",
+                "value": "0.619"
+              },
+              {
+                "name": "threshold",
+                "value": "0.2"
+              }
+            ]
+          },
+          "marker": "check:missing_like_verified|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The crew mix of unverified complaints differs from the verified ones by 0.62 (total variation distance); the limit is 0.20.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:concentration",
+          "label": "No single crew dominates",
+          "target": {
+            "type": "check",
+            "id": "concentration"
+          },
+          "record": {
+            "title": "Check: No single crew dominates",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:concentration",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "No single crew dominates"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "The largest single-crew share of verified homes is 83% (rev C, Crew 3 (South)); the limit is 50%."
+              },
+              {
+                "name": "metric",
+                "value": "0.833"
+              },
+              {
+                "name": "threshold",
+                "value": "0.5"
+              }
+            ]
+          },
+          "marker": "check:concentration|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "The largest single-crew share of verified homes is 83% (rev C, Crew 3 (South)); the limit is 50%.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:overlap",
+          "label": "Crews with both revisions",
+          "target": {
+            "type": "check",
+            "id": "overlap"
+          },
+          "record": {
+            "title": "Check: Crews with both revisions",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:overlap",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Crews with both revisions"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "blocks"
+              },
+              {
+                "name": "summary",
+                "value": "1 crew has at least 20 verified homes on both revisions; at least 2 are needed."
+              },
+              {
+                "name": "metric",
+                "value": "1"
+              },
+              {
+                "name": "threshold",
+                "value": "2"
+              }
+            ]
+          },
+          "marker": "check:overlap|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "1 crew has at least 20 verified homes on both revisions; at least 2 are needed.",
+            "status": "matched"
+          }
+        },
+        {
+          "key": "check:gap_within_groups",
+          "label": "Gap holds within crews",
+          "target": {
+            "type": "check",
+            "id": "gap_within_groups"
+          },
+          "record": {
+            "title": "Check: Gap holds within crews",
+            "source": "Server decision checks (computed, not model output)",
+            "recordId": "check:gap_within_groups",
+            "version": "ev-ffe237d2",
+            "timestamp": "2026-11-27T15:00:00Z",
+            "url": null,
+            "fields": [
+              {
+                "name": "label",
+                "value": "Gap holds within crews"
+              },
+              {
+                "name": "status",
+                "value": "fail"
+              },
+              {
+                "name": "effect",
+                "value": "context"
+              },
+              {
+                "name": "summary",
+                "value": "Within the only qualifying crew (Crew 3), the gap is 3.3 points against 9.25 needed."
+              },
+              {
+                "name": "metric",
+                "value": "3.333"
+              },
+              {
+                "name": "threshold",
+                "value": "9.246"
+              },
+              {
+                "name": "basis",
+                "value": "Based on 1 qualifying crew only (Crew 3). One crew can't show whether the gap holds across crews, so this check is context: it neither blocks nor supports a recommendation on its own."
+              }
+            ]
+          },
+          "marker": "check:gap_within_groups|summary",
+          "support": {
+            "field": "summary",
+            "excerpt": "Within the only qualifying crew (Crew 3), the gap is 3.3 points against 9.25 needed.",
+            "status": "matched"
+          }
+        }
+      ],
+      "citationCheck": {
+        "status": "passed",
+        "checked": 7,
+        "unresolved": []
+      },
+      "toolCalls": [
+        {
+          "name": "get_decision_checks",
+          "input": {},
+          "status": "ok",
+          "summary": "Outcome inconclusive; blocking: concentration, overlap, missing_like_verified; context only: gap_within_groups.",
+          "recordKeys": [
+            "check:coverage",
+            "check:concentration",
+            "check:overlap",
+            "check:missing_like_verified",
+            "check:gap_within_groups"
+          ]
+        },
+        {
+          "name": "search_complaints",
+          "input": {
+            "grade": "conflicting",
+            "limit": 25
+          },
+          "status": "ok",
+          "summary": "0 complaints match grade conflicting; returned 0.",
+          "recordKeys": []
+        },
+        {
+          "name": "search_complaints",
+          "input": {
+            "grade": "modified",
+            "limit": 25
+          },
+          "status": "ok",
+          "summary": "9 complaints match grade modified; returned 9.",
+          "recordKeys": [
+            "complaint:CMP-48003",
+            "complaint:CMP-48033",
+            "complaint:CMP-48175",
+            "complaint:CMP-48187",
+            "complaint:CMP-48235",
+            "complaint:CMP-48241",
+            "complaint:CMP-48253",
+            "complaint:CMP-48267",
+            "complaint:CMP-48273"
+          ]
+        }
+      ],
+      "support": {
+        "status": "supported",
+        "missing": []
+      },
+      "evidenceVersion": "ev-ffe237d2",
+      "evidenceGaps": [
+        "56 of 140 complaints are not verified (22 inferred, 9 modified in the field, 25 unknown, 0 conflicting) and are not counted in the rates.",
+        "Field-issue Sheet is stale (data as of 12:10 UTC); recent field changes logged there may be missing.",
+        "Gap holds within crews: Based on 1 qualifying crew only (Crew 3). One crew can't show whether the gap holds across crews, so this check is context: it neither blocks nor supports a recommendation on its own.",
+        "No complaints match grade conflicting."
+      ],
+      "serverDecision": {
+        "outcome": "inconclusive",
+        "nextStep": "field_ops_check",
+        "availableAction": "field_ops_check",
+        "note": "The server allows a field-ops installation check, not a change request. It opens the usual leave-read-only, preview and confirm steps; nothing is created from this answer."
+      },
+      "model": "anthropic/claude-haiku-5.5",
+      "live": true,
+      "stopReason": "end_turn",
+      "identity": {
+        "user": "pm.alex",
+        "role": "pm",
+        "simulated": true,
+        "label": "Simulated demo identity: pm.alex (PM). No real sign-in; set by the X-Demo-User header."
+      },
+      "usage": {
+        "modelCalls": 2,
+        "inputTokens": 6400,
+        "outputTokens": 1215,
+        "costUsd": 0.0012475,
+        "latencyMs": 6354
+      }
+    }
+  }
+]
