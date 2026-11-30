@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { errorMessage, getApi } from '../api/client';
-import type { AskAnswer, AskCitation, AskCitationTarget, AskDisplay, AskTurn, Investigation, Outcome, ScenarioId } from '../api/types';
+import type { AskAnswer, AskCitation, AskCitationTarget, AskDisplay, AskReply, AskTurn, Investigation, Outcome, ScenarioId } from '../api/types';
 import { useAsync } from '../useAsync';
 import Modal from './Modal';
 
@@ -14,7 +14,7 @@ const TOOL_LABEL: Record<string, string> = {
   get_complaint_evidence: 'Complaint evidence',
 };
 
-export type AskEntry = { id: number; question: string; answer?: AskAnswer; error?: string };
+export type AskEntry = { id: number; question: string; answer?: AskReply; error?: string };
 
 interface Props {
   scenarioId: ScenarioId;
@@ -288,11 +288,13 @@ export default function AskPanel({ scenarioId, scenarioName, outcome, facts, ent
   const refocus = useRef(false);
   const s = status.data;
   const ready = !!s?.available;
+  const canType = !!s;
   useEffect(() => {
     if (!busy && refocus.current) { refocus.current = false; input.current?.focus({ preventScroll: true }); }
   }, [busy]);
   const lastAnswered = [...entries].reverse().find((e) => e.answer);
   const panelEntry = panel ? entries.find((e) => e.id === panel.entryId) : undefined;
+  const panelAnswer = panelEntry?.answer && !('kind' in panelEntry.answer) ? panelEntry.answer : null;
 
   // Coming back from a citation: return to the same answer. Otherwise follow the newest message.
   useLayoutEffect(() => {
@@ -309,7 +311,7 @@ export default function AskPanel({ scenarioId, scenarioName, outcome, facts, ent
     if (!text || busy) return;
     const id = Date.now();
     const history: AskTurn[] = entries
-      .filter((e) => e.answer)
+      .filter((e) => e.answer && !('kind' in e.answer))
       .slice(-MAX_HISTORY)
       .map((e) => ({ question: e.question, answer: e.answer!.renderedAnswer.slice(0, 4000) }));
     scrollTarget.current = 'end';
@@ -340,7 +342,8 @@ export default function AskPanel({ scenarioId, scenarioName, outcome, facts, ent
     'What should I do next?',
     facts ? `Trace ${facts.traceComplaintId} back to its drawing` : null,
   ].filter((q): q is string => !!q);
-  const suggestions = entries.length === 0 ? starters : FOLLOW_UPS;
+  const hasEvidenceReply = entries.some((entry) => entry.answer && !('kind' in entry.answer));
+  const suggestions = hasEvidenceReply ? FOLLOW_UPS : starters;
 
   return (
     <section className="card chat" data-testid="ask-panel" aria-label={`Ask AI conversation, ${scenarioName}`}>
@@ -376,10 +379,15 @@ export default function AskPanel({ scenarioId, scenarioName, outcome, facts, ent
           <li key={e.id} className="chat-turn" data-testid="ask-entry" data-entry-id={e.id}>
             <div className="msg user" data-testid="ask-user-message"><span className="sr-only">You: </span>{e.question}</div>
             {!e.answer && !e.error && (
-              <div className="msg agent pending" role="status"><span className="typing" aria-hidden="true"><i /><i /><i /></span> Reading the records…</div>
+              <div className="msg agent pending" role="status"><span className="typing" aria-hidden="true"><i /><i /><i /></span> Working on it…</div>
             )}
             {e.error && <div className="msg agent error" tabIndex={-1}><p className="error-text" role="alert" data-testid="ask-error">{e.error}</p></div>}
-            {e.answer && (
+            {e.answer && 'kind' in e.answer && (
+              <div className="msg agent" tabIndex={-1} data-testid="ask-conversation-reply" data-kind={e.answer.kind}>
+                <span className="sr-only">Agent: </span>{e.answer.renderedAnswer}
+              </div>
+            )}
+            {e.answer && !('kind' in e.answer) && (
               <AnswerView
                 a={e.answer}
                 latest={e === lastAnswered}
@@ -393,9 +401,9 @@ export default function AskPanel({ scenarioId, scenarioName, outcome, facts, ent
       <div ref={threadEnd} />
 
       <div className="chat-composer">
-        <div className="chat-suggestions" aria-label={entries.length === 0 ? 'Suggested questions' : 'Suggested follow-ups'} role="group">
+        <div className="chat-suggestions" aria-label={hasEvidenceReply ? 'Suggested follow-ups' : 'Suggested questions'} role="group">
           {suggestions.map((q, i) => (
-            <button key={q} type="button" className="chip" data-testid={entries.length === 0 ? `ask-suggest-${i}` : `ask-followup-${i}`} disabled={busy || !ready} onClick={() => void ask(q)}>
+            <button key={q} type="button" className="chip" data-testid={hasEvidenceReply ? `ask-followup-${i}` : `ask-suggest-${i}`} disabled={busy || !ready} onClick={() => void ask(q)}>
               {q}
             </button>
           ))}
@@ -414,11 +422,11 @@ export default function AskPanel({ scenarioId, scenarioName, outcome, facts, ent
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void ask(question); }
             }}
-            disabled={busy || !ready}
+            disabled={busy || !canType}
             aria-describedby="ask-identity"
           />
-          <button className="btn btn-primary" type="submit" data-testid="ask-submit" disabled={busy || !question.trim() || !ready}>
-            {busy ? 'Reading…' : 'Send'}
+          <button className="btn btn-primary" type="submit" data-testid="ask-submit" disabled={busy || !question.trim() || !canType}>
+            {busy ? 'Sending…' : 'Send'}
           </button>
         </form>
         <p className="chat-scope muted" id="ask-identity" data-testid="ask-identity">
@@ -427,9 +435,9 @@ export default function AskPanel({ scenarioId, scenarioName, outcome, facts, ent
         </p>
       </div>
 
-      {panel && panelEntry?.answer && (
+      {panel && panelEntry && panelAnswer && (
         <EvidencePanel
-          a={panelEntry.answer}
+          a={panelAnswer}
           facts={facts}
           selected={panel.selected}
           onSelect={(c) => setPanel((p) => (p ? { ...p, selected: c } : p))}
@@ -473,7 +481,7 @@ function AnswerView({ a, latest, onOpenEvidence, onStartAction }: {
         </button>
         <span className="muted small">{records} record{records === 1 ? '' : 's'} · {a.toolCalls.length} read-only lookup{a.toolCalls.length === 1 ? '' : 's'}{a.followUp ? ' · follow-up' : ''}{a.omitted.length ? ` · ${a.omitted.length} unverified sentence${a.omitted.length === 1 ? '' : 's'} left out` : ''}</span>
       </div>
-      {latest && (
+      {latest && a.support.status !== 'unsupported' && (
         <div className="ask-action" data-testid="ask-server-action" data-action={a.serverDecision.availableAction}>
           <p className="small">
             <strong>Next step the app allows:</strong> {isCr ? 'a draft change request for engineering review.' : 'a field-ops installation check (not a change request).'} You'll see a preview before anything is saved.

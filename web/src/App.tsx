@@ -237,7 +237,7 @@ export default function App() {
               scenarios={scenarios.data ?? []}
               onSelectScenario={selectScenario}
               onOpenSources={() => setTab('sources')}
-              askLatencies={Object.values(askEntries).flatMap((list) => (list ?? []).filter((e) => e.answer?.live).map((e) => e.answer!.usage.latencyMs))}
+              askLatencies={Object.values(askEntries).flatMap((list) => (list ?? []).flatMap(({ answer }) => answer && !('kind' in answer) && answer.live ? [answer.usage.latencyMs] : []))}
             />
           )}
           {tab === 'activity' && <ActivityView key={resetKey} />}

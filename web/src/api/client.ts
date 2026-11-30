@@ -1,6 +1,6 @@
 import type {
   ApiError,
-  AskAnswer,
+  AskReply,
   AskStatus,
   AskTurn,
   DemoCaseId,
@@ -62,7 +62,7 @@ export interface ApiClient {
   demoMissingBuild(id: ScenarioId, removed: boolean): Promise<SourcesOverview>;
   demoOutage(id: ScenarioId, system: SourceSystem, down: boolean): Promise<SourcesOverview>;
   demoCase(id: ScenarioId, caseId: DemoCaseId, active: boolean): Promise<SourcesOverview>;
-  ask(id: ScenarioId, question: string, history?: AskTurn[]): Promise<AskAnswer>;
+  ask(id: ScenarioId, question: string, history?: AskTurn[]): Promise<AskReply>;
   getLinkCoverage(id: ScenarioId): Promise<LinkCoverage>;
 }
 
