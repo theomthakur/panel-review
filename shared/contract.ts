@@ -503,6 +503,13 @@ export interface AskSupport {
   missing: string[]; // what the answer lacks, computed by the server
 }
 
+export interface AskConversationReply {
+  kind: 'greeting' | 'clarification' | 'boundary';
+  renderedAnswer: string;
+}
+
+export type AskReply = AskAnswer | AskConversationReply;
+
 export interface AskAnswer {
   question: string;
   followUp: boolean; // true when earlier turns were sent as history

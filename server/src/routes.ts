@@ -20,6 +20,7 @@ import { audit, auditLogNewestFirst } from './audit';
 import { resetState, state } from './state';
 import { currentTransport, freshnessFor, isReady, lastSyncRun, syncAll } from './sources/ingest';
 import { DEMO_CASE_IDS, SOURCE_SYSTEMS, demoCases } from './sources/fixture-sources';
+import { quickReply } from './ask/conversation';
 import { askInvestigation } from './ask/agent';
 import { demoIdentity } from './ask/identity';
 import { resolveModel } from './ask/model';
@@ -303,10 +304,27 @@ export function buildRouter(): Router {
     ) {
       return sendError(res, 400, 'bad_request', 'history must be at most 6 earlier turns of {question, answer} (question 1..500 chars, answer up to 4000).');
     }
+    const reply = quickReply(question, history.length > 0);
+    if (reply) {
+      audit({
+        user, agent: null, mode: 'read_only_investigation', action: 'ask_investigation', target: id,
+        decision: reply.kind === 'boundary' ? 'denied' : 'allowed',
+        detail: `Chat reply: ${reply.kind}. No model call or record access.`,
+      });
+      return res.json(reply);
+    }
     const { model, reason } = resolveModel();
     if (!model) return sendError(res, 503, 'model_unavailable', reason ?? 'Model unavailable.');
     try {
       const answer = await askInvestigation({ model, scenarioId: id, question, identity, history: history as { question: string; answer: string }[] });
+      if ('kind' in answer) {
+        audit({
+          user, agent: AGENT_ID, mode: 'read_only_investigation', action: 'ask_investigation', target: id,
+          decision: answer.kind === 'boundary' ? 'denied' : 'allowed',
+          detail: `Model classified a chat message as ${answer.kind}. No records retrieved.`,
+        });
+        return res.json(answer);
+      }
       audit({
         user,
         agent: AGENT_ID,

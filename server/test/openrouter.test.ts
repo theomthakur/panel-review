@@ -45,7 +45,9 @@ describe('OpenRouter provider', () => {
   it('runs the same tool loop through OpenRouter and keeps the citation check', async () => {
     const calls: Array<{ url: string; body: any; auth: string | null }> = [];
     const model = openRouterModel('sk-or-test', OPENROUTER_DEFAULT_MODEL, fakeOpenRouter(calls));
-    const a = await askInvestigation({ model, scenarioId: 'one-crew-dominates', question: 'Why is this inconclusive?', identity: demoIdentity('pm.alex')! });
+    const reply = await askInvestigation({ model, scenarioId: 'one-crew-dominates', question: 'Why is this inconclusive?', identity: demoIdentity('pm.alex')! });
+    if ('kind' in reply) throw new Error('expected an investigation answer, got a chat reply');
+    const a = reply;
 
     expect(calls[0].url).toBe(OPENROUTER_URL);
     expect(calls[0].auth).toBe('Bearer sk-or-test');
